@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>设备巡检记录表（变压器及高低压并网设备）</title>
+    <!-- Tailwind CSS（开发环境使用） -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js/dist/html-docx.js"></script>
+  <style>
+	.text-sm {
+		font-size: 1.2rem;
+	}
+	body { font-family: sans-serif; }
+	#pdfContent { display: none; }
+	#pdfContent table { 
+		width: 100%; 
+		border-collapse: collapse; 
+		table-layout: fixed; /* 修复边框渲染问题，确保表格布局固定 */
+		border: 1px solid black; /* 显式设置表格外边框 */
+	}
+	#pdfContent table, #pdfContent th, #pdfContent td { 
+		border: 1px solid black; /* 加强所有单元格边框，确保右边不缺失 */
+		padding: 8px; 
+		box-sizing: border-box; /* 防止padding导致边框溢出 */
+	}
+	#pdfContent th { background-color: #f2f2f2; }
+	.content{
+		padding:0px;
+	}
+  </style>
+</head>
+
+<body class="p-4">
+    <div class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
+	<form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+        <table class="min-w-full border-collapse border border-gray-300 text-sm">
+
+            <!-- 第1行：标题 -->
+            <tr class="bg-gray-200">
+                <th colspan="5" class="border border-gray-300 py-2 px-2 text-center font-bold">
+                    设备巡检记录表（变压器及高低压并网设备）
+                </th>
+            </tr>
+
+            <!-- 第1行：项目名称（2列） -->
+            <tr>
+                <th class="border border-gray-300 py-2 px-2 text-right w-1/6">项目名称：</th>
+                <td class="border border-gray-300 py-2 px-2" colspan="6">
+                    <input id="c-station_id" data-rule="required" data-source="station/index" class="form-control selectpage" name="data[station_id]" type="text" value="{$row.station_id}">
+                </td>
+            </tr>
+
+            <!-- 第2行：表头（5列） -->
+            <tr class="bg-gray-200">
+                <th class="border border-gray-300 py-2 px-2 text-center w-1/12">序号</th>
+                <th class="border border-gray-300 py-2 px-2 text-center w-4/12">检查内容</th>
+                <th class="border border-gray-300 py-2 px-2 text-center w-2/12">正常</th>
+                <th class="border border-gray-300 py-2 px-2 text-center w-2/12">非正常</th>
+                <th class="border border-gray-300 py-2 px-2 text-center w-3/12">检查情况备注</th>
+            </tr>
+
+            <!-- 第3~21行：共19行（序号1~19） -->
+            <!-- 1 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">1</td>
+                <td class="border border-gray-300 py-2 px-2">检查箱变各指示灯正常</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][0][normal]" value="{$row.form_data.inspections[0]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][0][fault_condition]" value="{$row.form_data.replacements[0]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][0][remark]" value="{$row.form_data.inspections[0]['remark']}" />
+                </td>
+            </tr>
+            <!-- 2 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">2</td>
+                <td class="border border-gray-300 py-2 px-2">检查箱变各运行参数正常</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][1][normal]" value="{$row.form_data.inspections[1]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][1][fault_condition]" value="{$row.form_data.replacements[1]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][1][remark]" value="{$row.form_data.inspections[1]['remark']}" />
+                </td>
+            </tr>
+            <!-- 3 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">3</td>
+                <td class="border border-gray-300 py-2 px-2">检查箱变运行声音正常无异味</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][2][normal]" value="{$row.form_data.inspections[2]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][2][fault_condition]" value="{$row.form_data.replacements[2]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][2][remark]" value="{$row.form_data.inspections[2]['remark']}" />
+                </td>
+            </tr>
+            <!-- 4 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">4</td>
+                <td class="border border-gray-300 py-2 px-2">检查箱变高低压电缆接头有无过热（红外线测温仪）</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][3][normal]" value="{$row.form_data.inspections[3]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][3][fault_condition]" value="{$row.form_data.replacements[3]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][3][remark]" value="{$row.form_data.inspections[3]['remark']}" />
+                </td>
+            </tr>
+            <!-- 5 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">5</td>
+                <td class="border border-gray-300 py-2 px-2">检查变压器温度及散热系统正常</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][4][normal]" value="{$row.form_data.inspections[4]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][4][fault_condition]" value="{$row.form_data.replacements[4]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][4][remark]" value="{$row.form_data.inspections[4]['remark']}" />
+                </td>
+            </tr>
+            <!-- 6 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">6</td>
+                <td class="border border-gray-300 py-2 px-2">检查箱变电缆沟有无积水</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][5][normal]" value="{$row.form_data.inspections[5]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][5][fault_condition]" value="{$row.form_data.replacements[5]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][5][remark]" value="{$row.form_data.inspections[5]['remark']}" />
+                </td>
+            </tr>
+            <!-- 7 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">7</td>
+                <td class="border border-gray-300 py-2 px-2">检查箱变封堵情况是否完好</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][6][normal]" value="{$row.form_data.inspections[6]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][6][fault_condition]" value="{$row.form_data.replacements[6]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][6][remark]" value="{$row.form_data.inspections[6]['remark']}" />
+                </td>
+            </tr>
+            <!-- 8 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">8</td>
+                <td class="border border-gray-300 py-2 px-2">检查箱变内空开，刀闸位置正常无过热</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][7][normal]" value="{$row.form_data.inspections[7]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][7][fault_condition]" value="{$row.form_data.replacements[7]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][7][remark]" value="{$row.form_data.inspections[7]['remark']}" />
+                </td>
+            </tr>
+            <!-- 9 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">9</td>
+                <td class="border border-gray-300 py-2 px-2">检查通讯设备运行正常</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][8][normal]" value="{$row.form_data.inspections[8]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][8][fault_condition]" value="{$row.form_data.replacements[8]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][8][remark]" value="{$row.form_data.inspections[8]['remark']}" />
+                </td>
+            </tr>
+            <!-- 10 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">10</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    检查高压开关设备保护测控装置显示正常、指示灯、仪表及带电显示器指示正常
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][9][normal]" value="{$row.form_data.inspections[9]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][9][fault_condition]" value="{$row.form_data.replacements[9]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][9][remark]" value="{$row.form_data.inspections[9]['remark']}" />
+                </td>
+            </tr>
+            <!-- 11 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">11</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    检查高压开关设备操作方式选择开关（远方/就地）机械操作把手投切位置应正确
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][10][normal]" value="{$row.form_data.inspections[10]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][10][fault_condition]" value="{$row.form_data.replacements[10]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][10][remark]" value="{$row.form_data.inspections[10]['remark']}" />
+                </td>
+            </tr>
+            <!-- 12 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">12</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    检查高压开关设备防误闭锁装置完好，断路器分闸位指示正常，断路器内部无异常
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][11][normal]" value="{$row.form_data.inspections[11]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][11][fault_condition]" value="{$row.form_data.replacements[11]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][11][remark]" value="{$row.form_data.inspections[11]['remark']}" />
+                </td>
+            </tr>
+            <!-- 13 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">13</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    检查高压开关设备接地刀闸位置状态指示运行时为分闸位置，二次端子有无锈蚀积尘，封闭性能及防小动物设施完好
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][12][normal]" value="{$row.form_data.inspections[12]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][12][fault_condition]" value="{$row.form_data.replacements[12]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][12][remark]" value="{$row.form_data.inspections[12]['remark']}" />
+                </td>
+            </tr>
+            <!-- 14 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">14</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    检查高压配电保护测控装置指示灯、运行监视面板、有无告警信息
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][13][normal]" value="{$row.form_data.inspections[13]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][13][fault_condition]" value="{$row.form_data.replacements[13]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][13][remark]" value="{$row.form_data.inspections[13]['remark']}" />
+                </td>
+            </tr>
+            <!-- 15 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">15</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    检查保护测控装置时间与后台时钟同步装置致
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][14][normal]" value="{$row.form_data.inspections[14]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][14][fault_condition]" value="{$row.form_data.replacements[14]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][14][remark]" value="{$row.form_data.inspections[14]['remark']}" />
+                </td>
+            </tr>
+            <!-- 16 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">16</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    检查保护测控装置通讯良好，通讯等闪烁正常，压板投退位置正确，与定值单一致
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][15][normal]" value="{$row.form_data.inspections[15]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][15][fault_condition]" value="{$row.form_data.replacements[15]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][15][remark]" value="{$row.form_data.inspections[15]['remark']}" />
+                </td>
+            </tr>
+            <!-- 17 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">17</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    检查直流电源设备直流电源监控装置显示正常，无告警信息
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][16][normal]" value="{$row.form_data.inspections[16]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][16][fault_condition]" value="{$row.form_data.replacements[16]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][16][remark]" value="{$row.form_data.inspections[16]['remark']}" />
+                </td>
+            </tr>
+            <!-- 18 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">18</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    检查电缆沟（井）内电缆外观正常无破损，无积水，铺设整齐，无混乱，沟道无垃圾，无小动物活动痕迹
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][17][normal]" value="{$row.form_data.inspections[17]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][17][fault_condition]" value="{$row.form_data.replacements[17]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][17][remark]" value="{$row.form_data.inspections[17]['remark']}" />
+                </td>
+            </tr>
+            <!-- 19 -->
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">19</td>
+                <td class="border border-gray-300 py-2 px-2">
+                    检查灭火器装置压力正常，指针在绿区，铅封完好，无损坏，灭火器箱无变形，箱盖完好无损坏
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][18][normal]" value="{$row.form_data.inspections[18]['normal']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][18][fault_condition]" value="{$row.form_data.replacements[18]['fault_condition']}" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2">
+                    <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][18][remark]" value="{$row.form_data.inspections[18]['remark']}" />
+                </td>
+            </tr>
+
+            <!-- 第22行：检查结论及意见、检查负责人签名、日期（1列） -->
+            <tr>
+                <td colspan="5" class="border border-gray-300 py-2 px-2">
+                    <div class="mb-2">
+                        <label class="font-semibold">检查结论及意见：</label>
+                        <input type="text" class="border p-1 w-full mt-1" placeholder="填写检查结论及意见" name="data[conclusion]" value="{$row.form_data.conclusion}" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="font-semibold">检查负责人签名：</label>
+                        <input type="text" class="border p-1 w-full mt-1" placeholder="填写负责人签名" name="data[inspector_signature]" value="{$row.form_data.inspector_signature}" />
+                    </div>
+                    <div>
+                        <label class="font-semibold">日期：</label>
+                        <input id="logDate" type="date" class="border p-1 mt-1" name="data[log_date]" value="{$row.form_data.log_date}" />
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="mt-4">
+            <button type="submit" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">提交</button>
+            <button type="button" onclick="generateWord()" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">生成WORD</button>
+        </div>
+    </form>
+	</div>
+	
+	<div id="pdfContent">
+	  <table style="width:100%;border-collapse:collapse;font-size:16px;">
+		<!-- 标题 -->
+		<tr>
+		  <th colspan="5" style="font-size:22px;height:50px;text-align:center;font-weight:bold;">
+			设备巡检记录表（变压器及高低压并网设备）
+		  </th>
+		</tr>
+		<!-- 项目名称 -->
+		<tr>
+		  <td colspan="5" style="border:1px solid #222;">
+			项目名称：<span id="pdf-projectName"></span>
+		  </td>
+		</tr>
+		<!-- 表头 -->
+		<tr style="background:#f2f2f2;">
+		  <th style="border:1px solid #222;text-align:center;">序号</th>
+		  <th style="border:1px solid #222;text-align:center;">检查内容</th>
+		  <th style="border:1px solid #222;text-align:center;">正常</th>
+		  <th style="border:1px solid #222;text-align:center;">非正常</th>
+		  <th style="border:1px solid #222;text-align:center;">检查情况备注</th>
+		</tr>
+		<!-- 动态批量插入19项，用js生成(见下) -->
+		<!-- 下面写死，这里先全部 -->
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">1</td>
+		  <td style="border:1px solid #222;">检查箱变各指示灯正常</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-0"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-0"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-0"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">2</td>
+		  <td style="border:1px solid #222;">检查箱变各运行参数正常</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-1"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-1"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-1"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">3</td>
+		  <td style="border:1px solid #222;">检查箱变运行声音正常无异味</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-2"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-2"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-2"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">4</td>
+		  <td style="border:1px solid #222;">检查箱变高低压电缆接头有无过热（红外线测温仪）</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-3"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-3"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-3"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">5</td>
+		  <td style="border:1px solid #222;">检查变压器温度及散热系统正常</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-4"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-4"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-4"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">6</td>
+		  <td style="border:1px solid #222;">检查箱变电缆沟有无积水</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-5"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-5"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-5"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">7</td>
+		  <td style="border:1px solid #222;">检查箱变封堵情况是否完好</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-6"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-6"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-6"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">8</td>
+		  <td style="border:1px solid #222;">检查箱变内空开，刀闸位置正常无过热</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-7"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-7"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-7"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">9</td>
+		  <td style="border:1px solid #222;">检查通讯设备运行正常</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-8"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-8"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-8"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">10</td>
+		  <td style="border:1px solid #222;">检查高压开关设备保护测控装置显示正常、指示灯、仪表及带电显示器指示正常</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-9"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-9"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-9"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">11</td>
+		  <td style="border:1px solid #222;">检查高压开关设备操作方式选择开关（远方/就地）机械操作把手投切位置应正确</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-10"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-10"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-10"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">12</td>
+		  <td style="border:1px solid #222;">检查高压开关设备防误闭锁装置完好，断路器分闸位指示正常，断路器内部无异常</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-11"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-11"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-11"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">13</td>
+		  <td style="border:1px solid #222;">检查高压开关设备接地刀闸位置状态指示运行时为分闸位置，二次端子有无锈蚀积尘，封闭性能及防小动物设施完好</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-12"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-12"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-12"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">14</td>
+		  <td style="border:1px solid #222;">检查高压配电保护测控装置指示灯、运行监视面板、有无告警信息</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-13"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-13"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-13"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">15</td>
+		  <td style="border:1px solid #222;">检查保护测控装置时间与后台时钟同步装置致</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-14"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-14"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-14"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">16</td>
+		  <td style="border:1px solid #222;">检查保护测控装置通讯良好，通讯等闪烁正常，压板投退位置正确，与定值单一致</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-15"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-15"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-15"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">17</td>
+		  <td style="border:1px solid #222;">检查直流电源设备直流电源监控装置显示正常，无告警信息</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-16"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-16"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-16"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">18</td>
+		  <td style="border:1px solid #222;">检查电缆沟（井）内电缆外观正常无破损，无积水，铺设整齐，无混乱，沟道无垃圾，无小动物活动痕迹</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-17"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-17"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-17"></span></td>
+		</tr>
+		<tr>
+		  <td style="border:1px solid #222;text-align:center;">19</td>
+		  <td style="border:1px solid #222;">检查灭火器装置压力正常，指针在绿区，铅封完好，无损坏，灭火器箱无变形，箱盖完好无损坏</td>
+		  <td style="border:1px solid #222;"><span id="pdf-normal-18"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-fault-18"></span></td>
+		  <td style="border:1px solid #222;"><span id="pdf-remark-18"></span></td>
+		</tr>
+		<!-- 结论、签名、日期 -->
+		<tr>
+		  <td colspan="5" style="border:1px solid #222;">
+			<div>检查结论及意见：<span id="pdf-conclusion"></span></div>
+			<div style="margin-top:12px;">
+			  检查负责人签名：<span id="pdf-inspector"></span>
+			</div>
+			<div style="margin-top:12px;">
+			  日期：<span id="pdf-date-final"></span>
+			</div>
+		  </td>
+		</tr>
+	  </table>
+	</div>
+	
+
+	
+    <script>
+		function generateWord() {
+			// 项目名称
+			document.getElementById('pdf-projectName').textContent =
+			  document.getElementById('c-station_id_text').value || '';
+
+			// 19行的每一项：正常、非正常（故障）、备注
+			for (let i = 0; i < 19; i++) {
+				document.getElementById(`pdf-normal-${i}`).textContent =
+				  document.querySelector(`[name="data[inspections][${i}][normal]"]`)?.value || '';
+				document.getElementById(`pdf-fault-${i}`).textContent =
+				  document.querySelector(`[name="data[replacements][${i}][fault_condition]"]`)?.value || '';
+				document.getElementById(`pdf-remark-${i}`).textContent =
+				  document.querySelector(`[name="data[inspections][${i}][remark]"]`)?.value || '';
+			}
+
+			// 检查结论及意见、负责人签名、日期
+			document.getElementById('pdf-conclusion').textContent =
+			  document.querySelector('[name="data[conclusion]"]')?.value || '';
+			document.getElementById('pdf-inspector').textContent =
+			  document.querySelector('[name="data[inspector_signature]"]')?.value || '';
+			document.getElementById('pdf-date-final').textContent =
+			  document.getElementById('logDate').value || '';
+
+			// 克隆内容并清理样式
+			const src = document.getElementById('pdfContent');
+			const clone = src.cloneNode(true);
+			clone.style.display = 'block';
+			clone.querySelectorAll('[style]').forEach(el => {
+				el.style.width = '';
+				el.style.maxWidth = '';
+				el.style.minWidth = '';
+			});
+
+			const css = `
+			  @page { size: A4; margin: 20mm; }
+			  body { font-family: "Microsoft YaHei", Arial, sans-serif; font-size: 12pt; }
+			  table { width: 100% !important; border-collapse: collapse; table-layout: fixed; }
+			  th, td { border: 1px solid #222; padding: 6pt; box-sizing: border-box; }
+			  th { background: #f2f2f2; font-weight: 600; text-align: center; }
+			`;
+			const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+clone.innerHTML+'</body></html>';
+
+			const blob = window.htmlDocx.asBlob(html, {
+				orientation: 'portrait',
+				margins: { top: 720, right: 720, bottom: 720, left: 720 }
+			});
+
+			const station = document.getElementById('c-station_id_text').value || '';
+			const date = document.getElementById('logDate').value || '';
+			const filename = station + '-设备巡检记录表-' + date + '.docx';
+
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(blob);
+			a.download = filename;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+		}
+		
+        window.parent.postMessage({ action: "ready" }, "*");
+
+        window.console = new Proxy(console, {
+            get(target, prop) {
+                if (['log', 'warn', 'error'].includes(prop)) {
+                    return new Proxy(target[prop], {
+                        apply(fn, thisArg, args) {
+                            fn.apply(thisArg, args);
+                            window.parent.postMessage({ action: 'console',
+                                type: prop,
+                                args: args.map((arg) => {
+                                    try {
+                                        return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+                                    } catch (e) {
+                                        return arg;
+                                    }
+                                })
+                            }, '*');
+                        }
+                    });
+                }
+                return target[prop];
+            }
+        });
+    </script>
+</body>
+
+</html>    

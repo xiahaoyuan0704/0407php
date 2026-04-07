@@ -1,0 +1,540 @@
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+	
+	
+	.text-sm {
+		font-size: 1.2rem;
+	}
+    /* 全局样式重置 */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .border {
+        border: 1px solid #e0e0e0;
+        padding: 16px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        background-color: white;
+    }
+
+    .font-semibold {
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .input-group {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .input-group label {
+        width: 100px;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .input-group input {
+        flex: 1;
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        font-size: 14px;
+        transition: border-color 0.3s ease;
+    }
+
+    .input-group input:focus {
+        outline: none;
+        border-color: #007BFF;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+    }
+
+    .form-horizontal {
+        padding: 16px;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .text-xl {
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+    }
+
+    .table th,
+    .table td {
+        border: 1px solid #e0e0e0;
+        padding: 8px;
+        text-align: center;
+    }
+
+    .table thead {
+        background-color: #f9f9f9;
+    }
+
+    .button {
+        background-color: #007BFF;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .button:hover {
+        background-color: #0056b3;
+    }
+
+    .textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        resize: vertical;
+        margin-top: 8px;
+    }
+
+    .text-sm p {
+        font-size: 14px;
+    }
+    .text-gray-700{
+        line-height: 3rem;
+    }
+</style>
+<form id="add-form" class="form-horizontal" role="form" data-toggle="validator" method="POST" action="">
+    <!-- <div class="text-center text-xl font-bold"> -->
+        <!-- <input class="border-b border-gray-300 text-center w-full font-bold focus:outline-none" name="row[name]" -->
+            <!-- type="text" value="光伏项目X年X月电费确认单" /> -->
+    <!-- </div> -->
+    <label class="flex flex-col">
+        <span class="mt-4 font-bold">{:__('选择站点')}</span>
+        <input id="c-station_id" data-rule="required" data-source="station/index" class="form-control selectpage" name="row[station_id]" type="text" value="" onchange="calculate()" onmouseout="calculate()">
+    </label>
+
+    <div class="grid grid-cols-2 gap-4">
+        <label class="flex flex-col">
+            <span class="mt-4 font-bold">发电户号：</span>
+            <input class="border p-1 focus:outline-none" type="text" name="row[account_number]" value="" placeholder="请输入发电户号" />
+        </label>
+        <label class="flex flex-col">
+            <span class="mt-4 font-bold">结算周期：</span>
+            <input id="c-move_name" class="form-control datetimepicker" data-date-format="YYYY-MM" data-use-current="true" name="row[cycle]" type="text" value="{:date('Y-m')}" placeholder="请输入结算周期">
+        </label>
+    </div>
+
+    <!-- 计量数据表 -->
+    <table class="min-w-full border-collapse border text-sm">
+        <thead>
+            <tr class="bg-gray-200">
+                <th class="border p-2">计量点</th>
+                <th class="border p-2">表资产号</th>
+                <th class="border p-2">时段</th>
+                <th class="border p-2">本期指数</th>
+                <th class="border p-2">上期指数</th>
+                <th class="border p-2">倍率</th>
+                <th class="border p-2">电量</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- (1) 并网点(合并单元格) -->
+            <tr>
+                <td class="border p-2" rowspan="4">
+                    <input class="w-full focus:outline-none" type="text" value="（1）并网点" disabled="" />
+                </td>
+                <td class="border p-2" rowspan="4">
+                    <input class="w-full focus:outline-none" type="text" name="row[asset_number1]" value="" placeholder="请输入表资产号"/>
+                </td>
+                <td class="border p-2 text-center">峰</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d4" type="text" name="row[z_peak]" value=""
+                        oninput="calculate()" placeholder="请输入峰值"/>
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e4" type="text" name="row[z_peak1]" value="0" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f4" type="text" name="row[z_peak_bei]" value="3000" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g4" type="text" value="0" readonly />
+                </td>
+            </tr>
+            <tr>
+                <td class="border p-2 text-center">平</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d5" type="text" name="row[z_flat]" value=""
+                        oninput="calculate()" placeholder="请输入平值"/>
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e5" type="text" name="row[z_flat1]" value="0" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f5" type="text" name="row[z_flat_bei]" value="3000" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g5" type="text" readonly />
+                </td>
+            </tr>
+            <tr>
+                <td class="border p-2 text-center">谷</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d6" type="text" name="row[z_valley]" value=""
+                        oninput="calculate()" placeholder="请输入谷值"/>
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e6" type="text" name="row[z_valley1]" value="0" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f6" type="text" name="row[z_valley_bei]" value="3000" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g6" type="text" readonly />
+                </td>
+            </tr>
+            <tr>
+                <td class="border p-2 text-center">总</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d7" type="text" name="row[z_assemble]" value=""
+                        oninput="calculate()" placeholder="请输入总值"/>
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e7" type="text" name="row[z_assemble1]" value="0" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f7" type="text" name="row[z_assemble_bei]" value="3000" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g7" type="text" readonly />
+                </td>
+            </tr>
+            <!-- (2) 上网关口(合并主单元格) -->
+            <tr>
+                <td class="border p-2" rowspan="4">
+                    <input class="w-full focus:outline-none" type="text" value="（2）上网关口"  disabled=""/>
+                </td>
+                <td class="border p-2" rowspan="4">
+                    <input class="w-full focus:outline-none" type="text" name="row[asset_number2]" value="" placeholder="请输入表资产号"/>
+                </td>
+                <td class="border p-2 text-center">峰（反）</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d8" type="text" name="row[f_peak]" value=""
+                        oninput="calculate()" placeholder="请输入峰（反）值"/>
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e8" type="text" name="row[f_peak1]" value="0" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f8" type="text" name="row[f_peak_bei]" value="3000" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g8" type="text" readonly />
+                </td>
+            </tr>
+            <tr>
+                <td class="border p-2 text-center">平（反）</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d9" type="text" name="row[f_flat]" value=""
+                        oninput="calculate()" placeholder="请输入平（反）值"/>
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e9" type="text" name="row[f_flat1]" value="0" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f9" type="text" name="row[f_flat_bei]" value="3000" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g9" type="text" readonly />
+                </td>
+            </tr>
+            <tr>
+                <td class="border p-2 text-center">谷（反）</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d10" type="text" name="row[f_valley]" value=""
+                        oninput="calculate()" placeholder="请输入谷（反）值"/>
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e10" type="text" name="row[f_valley1]" value="0" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f10" type="text" name="row[f_valley_bei]" value="3000" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g10" type="text" readonly />
+                </td>
+            </tr>
+            <tr>
+                <td class="border p-2 text-center">总（反）</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d11" type="text" name="row[f_assemble]" value=""
+                        oninput="calculate()" placeholder="请输入>总（反）值"/>
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e11" type="text" name="row[f_assemble1]" value="0"
+                        oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f11" type="text" name="row[f_assemble_bei]" value="3000" oninput="calculate()" />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g11" type="text" readonly />
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- 抄表人（可填） -->
+    <div class="mt-4">
+        <label class="text-sm text-gray-700">抄表人：</label>
+        <input class="border p-1 focus:outline-none ml-2" type="text" name="row[meter_reader]" placeholder="请填写抄表人姓名" />
+    </div>
+
+    <!-- 计费电量和电费计算表 -->
+    <h3 class="mt-4 font-bold">用户侧消耗光伏电量电费计算</h3>
+    <table class="min-w-full border-collapse border text-sm mt-4">
+        <thead>
+            <tr class="bg-gray-200 text-center">
+                <th class="border p-2" rowspan="2">时段</th>
+                <th class="border p-2" rowspan="2">计费电量</th>
+                <th class="border p-2" rowspan="2">电价</th>
+                <th class="border p-2" rowspan="2">电费</th>
+                <th class="border p-2" rowspan="2">实际电费</th>
+            </tr>
+
+
+        </thead>
+        <tbody>
+            <tr>
+                <td class="border p-2 text-center">峰</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d14" type="text" readonly />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e14" type="text" placeholder="填写电价" value="1.06118"
+                        oninput="calculate()" /> <!-- 添加默认值 -->
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f14" type="text" readonly />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g14" type="text" readonly />
+                </td>
+            </tr>
+            <tr>
+                <td class="border p-2 text-center">平</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d15" type="text" readonly />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e15" type="text" placeholder="填写电价" value="1.06118"
+                        oninput="calculate()" /> <!-- 添加默认值 -->
+
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f15" type="text" readonly />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g15" type="text" readonly />
+                </td>
+            </tr>
+            <tr>
+                <td class="border p-2 text-center">谷</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d16" type="text" readonly />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="e16" type="text" placeholder="填写电价" value="1.06118"
+                        oninput="calculate()" /> <!-- 添加默认值 -->
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f16" type="text" readonly />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g16" type="text" readonly />
+                </td>
+            </tr>
+            <tr>
+                <td class="border p-2 text-center">总</td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="d17" type="text" readonly />
+                </td>
+                <td class="border p-2"></td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="f17" type="text" readonly />
+                </td>
+                <td class="border p-2">
+                    <input class="w-full focus:outline-none" id="g17" type="text" readonly />
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+
+
+    <!-- 备注 -->
+    <div>
+        <label class="mt-4 font-bold">备注：</label>
+        <textarea class="border p-1 w-full h-24 focus:outline-none" name="row[notes]"></textarea>
+    </div>
+
+
+    <!-- 签字确认行 -->
+    <div class="grid grid-cols-2 gap-4 mt-4">
+        <div class="border">
+            <p class="font-semibold">发电方确认</p>
+            <div class="input-group">
+                <label for="name1">名 称：</label>
+                <input type="text" id="name1" name="row[yield_electricity_name]"/>
+            </div>
+            <div class="input-group">
+                <label for="bank1">开户行：</label>
+                <input type="text" id="bank1" name="row[yield_electricity_bank]" />
+            </div>
+            <div class="input-group">
+                <label for="account1">帐 号：</label>
+                <input type="text" id="account1" name="row[yield_electricity_account]"/>
+            </div>
+            <div class="input-group">
+                <label for="signature1">负责人：</label>
+                <input type="text" id="signature1" name="row[yield_electricity_person]"/>
+            </div>
+            <div class="input-group">
+                <label for="date1">日期</label>
+                <input id="c-yield_electricity_time" id="date1" class="form-control datetimepicker" data-date-format="YYYY-MM-DD" data-use-current="true" name="row[yield_electricity_time]" type="text" value="{:date('Y-m-d')}">
+            </div>
+        </div>
+        <div class="border">
+            <p class="font-semibold">用电方确认</p>
+            <div class="input-group">
+                <label for="name2">名 称：</label>
+                <input type="text" id="name2" name="row[use_electricity_name]"/>
+            </div>
+            <div class="input-group">
+                <label for="signature2">负责人：</label>
+                <input type="text" id="signature2" name="row[use_electricity_person]"/>
+            </div>
+            <div class="input-group">
+                <label for="date2">日期</label>
+                <input id="c-use_electricity_time" id="date1" class="form-control datetimepicker" data-date-format="YYYY-MM-DD" data-use-current="true" name="row[use_electricity_time]" type="text" value="{:date('Y-m-d')}">
+            </div>
+        </div>
+    </div>
+
+    <!-- 结算单据说明 -->
+    <div class="text-sm mt-4">
+        <p>本结算单据一式二联，双方各执一联。</p>
+    </div>
+
+    <!-- 提交按钮 -->
+    <div class="flex justify-end">
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+            提交
+        </button>
+    </div>
+</form>
+<script>
+    window.parent.postMessage({
+        action: "ready"
+    }, "*");
+
+    window.console = new Proxy(console, {
+        get(target, prop) {
+            if (['log', 'warn', 'error'].includes(prop)) {
+                return new Proxy(target[prop], {
+                    apply(fn, thisArg, args) {
+                        fn.apply(thisArg, args);
+                        window.parent.postMessage({
+                            action: 'console',
+                            type: prop,
+                            args: args.map((arg) => {
+                                try {
+                                    return JSON.stringify(arg).replace(/^["']|["']$/g,
+                                        '');
+                                } catch (e) {
+                                    return arg;
+                                }
+                            })
+                        }, '*');
+                    }
+                });
+            }
+            return target[prop];
+        }
+    });
+</script>
+
+<script>
+    calculate()
+
+    function calculate() {
+        for (let i = 4; i <= 11; i++) {
+            const d = parseFloat(document.getElementById(`d${i}`).value) || 0;
+            const e = parseFloat(document.getElementById(`e${i}`).value) || 0;
+            const f = parseFloat(document.getElementById(`f${i}`).value) || 0;
+            let g;
+
+            if (i === 11) {
+                g = (d - e) * 3000; // 特殊情况下的计算
+            } else {
+                g = (d - e) * f;
+            }
+
+            document.getElementById(`g${i}`).value = g.toFixed(2); // 保留两位小数
+        }
+
+        // 计算计费电量
+        const d14 = parseFloat(document.getElementById("g4").value) - parseFloat(document.getElementById("g8").value);
+        const d15 = parseFloat(document.getElementById("g5").value) - parseFloat(document.getElementById("g9").value);
+        const d16 = parseFloat(document.getElementById("g6").value) - parseFloat(document.getElementById("g10").value);
+        const d17 = parseFloat(document.getElementById("g7").value) - parseFloat(document.getElementById("g11").value);
+
+        document.getElementById("d14").value = d14.toFixed(2);
+        document.getElementById("d15").value = d15.toFixed(2);
+        document.getElementById("d16").value = d16.toFixed(2);
+        document.getElementById("d17").value = d17.toFixed(2);
+
+        // 计算电费
+        const e14 = parseFloat(document.getElementById("e14").value) || 0;
+        const e15 = parseFloat(document.getElementById("e15").value) || 0;
+        const e16 = parseFloat(document.getElementById("e16").value) || 0;
+
+        const f14 = d14 * e14;
+        const f15 = d15 * e15;
+        const f16 = d16 * e16;
+        const f17 = f14 + f15 + f16;
+
+        document.getElementById("f14").value = f14.toFixed(2);
+        document.getElementById("f15").value = f15.toFixed(2);
+        document.getElementById("f16").value = f16.toFixed(2);
+        document.getElementById("f17").value = f17.toFixed(2);
+
+        // 计算实际电费
+        document.getElementById("g14").value = f14.toFixed(2);
+        document.getElementById("g15").value = f15.toFixed(2);
+        document.getElementById("g16").value = f16.toFixed(2);
+        document.getElementById("g17").value = f17.toFixed(2);
+    }
+</script>

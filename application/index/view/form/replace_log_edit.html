@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<title>关键设备更换记录表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/assets/js/html-docx.js"></script>    
+	<script src="/assets/js/jquery-3.1.1.min.js"></script>
+    <script src="/assets/js/html2pdf.bundle.min.js"></script>
+	<script type="text/javascript">
+		var require = {
+			config:  {"site":{"name":"\u5149\u4f0f\u7ba1\u7406\u5e73\u53f0","cdnurl":"","version":1762482427,"timezone":"Asia\/Shanghai","languages":{"backend":"zh-cn","frontend":"zh-cn"}},"upload":{"cdnurl":"","uploadurl":"\/fast.php\/ajax\/upload","bucket":"local","maxsize":"10mb","mimetype":"jpg,png,bmp,jpeg,gif,webp,zip,rar,xls,xlsx,wav,mp4,mp3,webm,pdf,svg","chunking":false,"chunksize":2097152,"savekey":"\/uploads\/{year}{mon}{day}\/{filemd5}{.suffix}","multipart":[],"multiple":false,"fullmode":false,"thumbstyle":"","storage":"local"},"modulename":"admin","controllername":"form","actionname":"edit","jsname":"backend\/form","moduleurl":"\/fast.php","language":"zh-cn","referer":null,"__PUBLIC__":"\/","__ROOT__":"\/","__CDN__":""}    };
+	</script>
+    <style>
+        body { font-family: sans-serif; }
+		#pdfContent { display: none; }
+        #pdfContent table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            table-layout: fixed; /* 修复边框渲染问题，确保表格布局固定 */
+            border: 1px solid black; /* 显式设置表格外边框 */
+        }
+        #pdfContent table, #pdfContent th, #pdfContent td { 
+            border: 1px solid black; /* 加强所有单元格边框，确保右边不缺失 */
+            padding: 8px; 
+            box-sizing: border-box; /* 防止padding导致边框溢出 */
+        }
+        #pdfContent th { background-color: #f2f2f2; }
+		.text-sm {
+			font-size: 1.2rem;
+		}
+    </style>
+</head>
+<body class="bg-gray-100 p-6 pt-24">
+<div class="max-w-xl mx-auto">
+  <form id="edit-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+    <table class="min-w-full border-collapse border border-gray-300 text-sm mb-8">
+        <tr class="bg-gray-200">
+            <th colspan="4" class="border border-gray-300 py-2 px-2 text-center font-bold">
+                关键设备更换记录表
+            </th>
+        </tr>
+        <tr>
+            <th class="border border-gray-300 py-2 px-2 text-right w-1/4">项目名称：</th>
+            <td class="border border-gray-300 py-2 px-2" colspan="4">
+                <input id="c-station_id" data-rule="required" data-source="/index/user/station" class="form-control selectpage" name="data[station_id]" type="text" value="{$row.station_id}">
+            </td>
+        </tr>
+        <input type="hidden" id="logDate" name="data[log_date]" value="{$row.form_data.log_date}">
+    </table>
+    <div id="recordsList"></div>
+    <div class="flex gap-3 justify-center mt-1 mb-2">
+        <button type="button" class="px-4 py-2 bg-green-500 text-white rounded" onclick="addRecord()">添加一行</button>
+        <button type="button" class="px-4 py-2 bg-red-500 text-white rounded ml-2" onclick="removeRecord()">删除行</button>
+    </div>
+    <div class="flex flex-col gap-2 mb-2">
+        <button type="submit" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">提交</button>
+        <button type="button" onclick="generatePDF()" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">生成WORD</button>
+    </div>
+</form>
+</div>
+<script>
+    var rowlist=new Array();
+</script>
+{volist name="row.form_data.replacements" id="vo"}
+<script>
+	var row=Array();
+	row['power_station_name'] = "{$vo.power_station_name}";
+	row['equipment_name'] = "{$vo.equipment_name}";
+	row['equipment_number'] = "{$vo.equipment_number}";
+	row['equipment_model'] = "{$vo.equipment_model}";
+	row['entry_time'] = "{$vo.entry_time}";
+	row['replacement_time'] = "{$vo.replacement_time}";
+	row['fault_condition'] = "{$vo.fault_condition}";
+    rowlist.push(row);
+</script>
+{/volist}
+
+<!-- PDF用表格 -->
+<div id="pdfContent">
+    <table>
+        <tr>
+            <th colspan="7" style="font-size:22px; height:45px; text-align:center;">关键设备更换记录</th>
+        </tr>
+        <tr>
+            <td colspan="7">项目名称：<span id="pdf_project_name"></span></td>
+        </tr>
+        <tr>
+            <th>电站名称</th>
+            <th>更换设备名称</th>
+            <th>设备编号</th>
+            <th>设备型号</th>
+            <th>进场时间</th>
+            <th>更换时间</th>
+            <th>故障情况</th>
+        </tr>
+        <tbody id="pdf-tbody"></tbody>
+    </table>
+</div>
+<script>
+const fields = [
+    { label:"电站名称", name:"power_station_name", type:"text"},
+    { label:"更换设备名称", name:"equipment_name", type:"text"},
+    { label:"设备编号", name:"equipment_number", type:"text"},
+    { label:"设备型号", name:"equipment_model", type:"text"},
+    { label:"进场时间", name:"entry_time", type:"date"},
+    { label:"更换时间", name:"replacement_time", type:"date"},
+    { label:"故障情况", name:"fault_condition", type:"text"},
+];
+// 用于生成唯一索引
+let dataIndex = 0;
+function recordTableTpl(idx, data={}) {
+    return `<table class="min-w-full border-collapse border border-gray-300 text-sm mb-8 record-table" data-record="${idx}">
+        <tr class="bg-gray-200">
+            <th class="border border-gray-300 py-2 px-2 text-center font-bold" colspan="2" style="font-size:1.16rem;letter-spacing:2px;text-align:center;">更换记录（${idx+1}）</th>
+        </tr>
+        ${fields.map(f=>`
+            <tr>
+                <th class="border border-gray-300 py-2 px-2 text-right w-1/4">${f.label}</th>
+                <td class="border border-gray-300 py-2 px-2" colspan="4">
+                    <input class="border border-gray-300 py-2 px-2 w-full"  
+                        name="data[replacements][${idx}][${f.name}]" 
+                        type="${f.type||'text'}"
+                        value="${data[f.name] ? data[f.name] : ''}" 
+                        autocomplete="off" placeholder="填写${f.label}">
+                </td>
+            </tr>
+        `).join('')}
+    </table>`;
+}
+function renderAllRecords(records) {
+    const list = document.getElementById('recordsList');
+    list.innerHTML = '';
+    records.forEach((rec, i) => {
+        list.insertAdjacentHTML('beforeend', recordTableTpl(i, rec));
+    });
+    // 更新全局索引
+    dataIndex = records.length;
+}
+function addRecord(data={}) {
+    const list = document.getElementById('recordsList');
+    list.insertAdjacentHTML('beforeend', recordTableTpl(dataIndex++, data));
+}
+function removeRecord() {
+    const list = document.getElementById('recordsList');
+    if (list.children.length > 1) list.removeChild(list.lastElementChild);
+    else alert("至少保留一条记录！");
+}
+
+// 初始化加载历史数据
+window.onload = function() {
+    let initRecords;
+    try {
+        initRecords = rowlist;
+    } catch(e) { initRecords = []; }
+    if(initRecords && initRecords.length){
+        renderAllRecords(initRecords);
+    }else{
+        addRecord();
+    }
+};
+
+function generatePDF() {
+	document.body.scrollTop = document.documentElement.scrollTop = 0;
+    // 项目名称
+    document.getElementById("pdf_project_name").innerText = document.getElementById("c-station_id_text").value || "";
+
+    // 导出所有记录
+    const pdfTbody = document.getElementById("pdf-tbody");
+    pdfTbody.innerHTML = "";
+    // 这里:id/class都可
+    const tables = document.querySelectorAll('#recordsList table');
+    tables.forEach(table => {
+        let tds = [];
+        fields.forEach((f, idx) => {
+            let ipt = table.querySelector(`[name$="[${f.name}]"]`);
+            tds.push(`<td>${ipt && ipt.value ? ipt.value : ''}</td>`);
+        });
+        pdfTbody.insertAdjacentHTML('beforeend', `<tr>${tds.join('')}</tr>`);
+    });
+
+    // 获取要导出的HTML内容
+	var contentHtml = '<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;}th,td{border:1px solid #222;padding:8px;}</style></head><body>' 
+		+ document.getElementById('pdfContent').innerHTML 
+		+ '</body></html>';
+
+	// 用 html-docx-js 生成Docx Blob
+	var docxBlob = window.htmlDocx.asBlob(contentHtml);
+		  // 克隆并清理固定宽度（mm）避免缩放
+	const src   = document.getElementById('pdfContent');
+	const clone = src.cloneNode(true);
+
+	  // 去除或覆盖所有可能的宽度/最小最大宽度，防止被当成窄块
+	clone.removeAttribute('style');
+	clone.querySelectorAll('[style]').forEach(el => {
+		el.style.width = '';
+		el.style.minWidth = '';
+		el.style.maxWidth = '';
+	});
+
+	// 统一用 CSS 控制宽度为 100%，A4 页边距
+	const css = `
+		@page { size: A4; margin: 20mm; }
+		body { font-family: "Microsoft YaHei", Arial, sans-serif; font-size: 12pt; }
+		table { width: 100% !important; border-collapse: collapse; table-layout: fixed; }
+		th, td { border: 1px solid #222; padding: 6pt; box-sizing: border-box; }
+		th { background: #f2f2f2; font-weight: 600; text-align: center; }
+	`;
+
+	const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+clone.innerHTML+'</body></html>';
+
+	// 生成并下载 docx
+	const blob = window.htmlDocx.asBlob(html, {
+		orientation: 'portrait',
+		margins: { top: 720, right: 720, bottom: 720, left: 720 }
+	});
+
+	var station = document.getElementById('c-station_id_text').value;
+	var date = document.getElementById('logDate').value;
+	const filename = station + '-关键设备更换记录-' + date + '.docx';
+	const a = document.createElement('a');
+	a.href = URL.createObjectURL(blob);
+	a.download = filename;
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>事故处理记录单</title>
+  <!-- Tailwind CSS（开发环境使用） -->
+  <script src="https://cdn.tailwindcss.com"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+	<script src="/assets/js/pdf.js"></script>
+  <style>
+    .p-4,
+    .mt-4,
+    .mb-8 {
+      text-align: center;
+    }
+	
+	.text-sm {
+		font-size: 1.2rem;
+	}
+  </style>
+</head>
+<body class="p-4">
+
+  <!-- 表3：事故处理记录单 -->
+  <form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+      <table class="min-w-full border-collapse border border-gray-300 text-sm mb-8">
+          <!-- 第1行：编号、日期 -->
+          <tr class="bg-gray-200">
+              <th colspan="4" class="border border-gray-300 py-2 px-2 text-center font-bold">
+                  事故处理记录单
+              </th>
+          </tr>
+
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right w-1/6">项目名称：</th>
+              <td class="border border-gray-300 py-2 px-2" colspan="6">
+                    <input id="c-station_id" data-rule="required" data-source="station/index" class="form-control selectpage" name="data[station_id]" type="text" value="">
+              </td>
+          </tr>
+
+
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">编号：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写编号" name="data[serial_number]" />
+              </td>
+              <th class="border border-gray-300 py-2 px-2 text-right">日期：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="date" class="border p-1 w-full" name="data[log_date]" />
+              </td>
+          </tr>
+
+          <!-- 第2行：设备名称、缺陷类别 -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">设备名称：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写设备名称" name="data[device_name]"  />
+              </td>
+              <th class="border border-gray-300 py-2 px-2 text-right">缺陷类别：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写缺陷类别" name="data[defect_category]"  />
+              </td>
+          </tr>
+
+          <!-- 第3行：缺陷内容（1列） -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">缺陷内容：</th>
+              <td colspan="3" class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写缺陷内容" name="data[defect_content]" />
+              </td>
+          </tr>
+
+          <!-- 第4行：运行班组、发现人 -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">运行班组：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写运行班组" name="data[operating_team]" />
+              </td>
+              <th class="border border-gray-300 py-2 px-2 text-right">发现人：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写发现人" name="data[finder]" />
+              </td>
+          </tr>
+
+          <!-- 第5行：待处理原因（2列） -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">待处理原因：</th>
+              <td colspan="3" class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写待处理原因" name="data[reason_for_pending]" />
+              </td>
+          </tr>
+
+          <!-- 第6行：处理措施（2列） -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">处理措施：</th>
+              <td colspan="3" class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写处理措施" name="data[treatment_measures]"/>
+              </td>
+          </tr>
+
+          <!-- 第7行：处理结果、消缺人 -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">处理结果：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写处理结果" name="data[treatment_result]"  />
+              </td>
+              <th class="border border-gray-300 py-2 px-2 text-right">消缺人：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写消缺人" name="data[defect_remover]" />
+              </td>
+          </tr>
+
+          <!-- 第8行：消缺时间、验收人 -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">消缺时间：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="date" class="border p-1 w-full" name="data[defect_removal_time]" />
+              </td>
+              <th class="border border-gray-300 py-2 px-2 text-right">验收人：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写验收人" name="data[inspector]" />
+              </td>
+          </tr>
+      </table>
+
+    <div class="mt-4">
+      <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">提交</button>
+	  
+		<button type="button" onclick="exportFormToPDF('#add-form', getPDFFileName('事故处理记录单'))" class="px-4 py-2 bg-red text-white rounded ml-2">
+			导出为PDF
+		</button>
+    </div>
+  </form>
+
+<script>window.parent.postMessage({ action: "ready" }, "*"); 
+
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>    

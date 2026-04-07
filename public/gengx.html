@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>数据重建进度</title>
+    <meta charset="utf-8"/>
+</head>
+<body>
+    <h2>数据重建进行中...</h2>
+    <div id="status"></div>
+    <div id="msg"></div>
+    <script src="https://cdn.staticfile.org/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        var point_idx = 74;
+		var sub_offset = 0;
+		var timeout_ms = 60000;  // 超时7秒你可以调整大一点
+		function nextStep(){
+			var has_response = false;
+			var ajax = $.ajax({
+				url: 'http://127.0.0.1/fast.php/ajax/rebuildIecDataBak',
+				type: 'GET',
+				dataType: 'json',
+				data: {point_idx: point_idx,sub_offset: sub_offset},
+				timeout: timeout_ms,
+				success: function(res){
+					has_response = true;
+					$('#status').html(
+						'进度：第 <b>' + res.current + '</b> / <b>' + res.total +
+						'</b> 个点（' + res.progress + '%）'
+					);
+					$('#msg').html(res.msg);
+					point_idx = res.point_idx;
+					sub_offset = res.sub_offset;
+					if(res.finished){
+						$('#msg').append('<br><b style="color:green">全部完成！</b>');
+					} else {
+						setTimeout(nextStep, 200);
+					}
+				},
+				error: function(xhr, type, errorThrown){
+					if (!has_response) {
+						// 超时或网络错误，自动跳下一个点
+						$('#msg').append('<br><span style="color:red;">点 ' + point_idx + ' 请求超时/失败，跳过！</span>');
+						setTimeout(nextStep, 200);
+					}
+				}
+			});
+		}
+		nextStep();
+
+    </script>
+</body>
+</html>

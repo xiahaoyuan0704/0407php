@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>关键设备更换记录表</title>
+    <!-- Tailwind CSS（开发环境使用） -->
+    <script src="https://cdn.tailwindcss.com"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+	<script src="/assets/js/pdf.js"></script>
+    <style>
+       .p-4,
+       .mt-4,
+       .mb-8 {
+            text-align: center;
+        }
+	.text-sm {
+		font-size: 1.2rem;
+	}
+    </style>
+    <script>
+        // 动态添加一行
+        function addRow() {
+            const tbody = document.getElementById("replacementTbody");
+            // 创建一行，7列
+            const newRow = document.createElement("tr");
+            const rowIndex = tbody.rows.length;
+            newRow.innerHTML = `
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <input type="text" class="border p-1 w-full" placeholder="填写电站名称" name="data[replacements][${rowIndex}][power_station_name]"/>
+                </td>
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <input type="text" class="border p-1 w-full" placeholder="填写更换设备名称" name="data[replacements][${rowIndex}][equipment_name]" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <input type="text" class="border p-1 w-full" placeholder="填写设备编号" name="data[replacements][${rowIndex}][equipment_number]"  />
+                </td>
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <input type="text" class="border p-1 w-full" placeholder="填写设备型号" name="data[replacements][${rowIndex}][equipment_model]" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <input type="date" class="border p-1 w-full" name="data[replacements][${rowIndex}][entry_time]" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <input type="date" class="border p-1 w-full" name="data[replacements][${rowIndex}][replacement_time]" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][${rowIndex}][fault_condition]"  />
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        // 删除最后一行，但至少保留一行
+        function removeRow() {
+            const tbody = document.getElementById("replacementTbody");
+            if (tbody.rows.length > 1) {
+                tbody.deleteRow(-1);
+            } else {
+                alert("至少保留一行记录！");
+            }
+        }
+    </script>
+</head>
+
+<body class="p-4">
+  <form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+        <input type="hidden" id="logDate" name="data[log_date]" value="{$row.form_data.log_date}">
+        <table class="min-w-full border-collapse border border-gray-300 text-sm">
+            <!-- 表标题 -->
+            <tr class="bg-gray-200">
+                <th colspan="7" class="border border-gray-300 py-2 px-2 text-center font-bold">
+                    关键设备更换记录表
+                </th>
+            </tr>
+
+            <tr>
+                <th class="border border-gray-300 py-2 px-2 text-center w-1/6">项目名称：</th>
+                <td class="border border-gray-300 py-2 px-2" colspan="6">
+                    <input id="c-station_id" data-rule="required" data-source="station/index" class="form-control selectpage" name="data[station_id]" type="text" value="{$row.station_id}">
+                </td>
+            </tr>
+
+
+            <!-- 表头（7列） -->
+            <tr class="bg-gray-200">
+                <th class="border border-gray-300 py-2 px-2 text-center font-bold">电站名称</th>
+                <th class="border border-gray-300 py-2 px-2 text-center font-bold">更换设备名称</th>
+                <th class="border border-gray-300 py-2 px-2 text-center font-bold">设备编号</th>
+                <th class="border border-gray-300 py-2 px-2 text-center font-bold">设备型号</th>
+                <th class="border border-gray-300 py-2 px-2 text-center font-bold">进场时间</th>
+                <th class="border border-gray-300 py-2 px-2 text-center font-bold">更换时间</th>
+                <th class="border border-gray-300 py-2 px-2 text-center font-bold">故障情况</th>
+            </tr>
+
+            <!-- 默认仅保留一行数据，后续可动态添加/删除 -->
+            <tbody id="replacementTbody">
+                {volist name="$row.form_data.replacements" id="vo" key="key"}
+                <tr>
+                    <td class="border border-gray-300 py-2 px-2 text-center">
+                        <input type="text" class="border p-1 w-full" placeholder="填写电站名称" name="data[replacements][{$key-1}][power_station_name]" value="{$vo.power_station_name}" />
+                    </td>
+                    <td class="border border-gray-300 py-2 px-2 text-center">
+                        <input type="text" class="border p-1 w-full" placeholder="填写更换设备名称" name="data[replacements][{$key-1}][equipment_name]" value="{$vo.equipment_name}" />
+                    </td>
+                    <td class="border border-gray-300 py-2 px-2 text-center">
+                        <input type="text" class="border p-1 w-full" placeholder="填写设备编号" name="data[replacements][{$key-1}][equipment_number]" value="{$vo.equipment_number}" />
+                    </td>
+                    <td class="border border-gray-300 py-2 px-2 text-center">
+                        <input type="text" class="border p-1 w-full" placeholder="填写设备型号" name="data[replacements][{$key-1}][equipment_model]" value="{$vo.equipment_model}" />
+                    </td>
+                    <td class="border border-gray-300 py-2 px-2 text-center">
+                        <input type="date" class="border p-1 w-full" name="data[replacements][{$key-1}][entry_time]" value="{$vo.entry_time}" />
+                    </td>
+                    <td class="border border-gray-300 py-2 px-2 text-center">
+                        <input type="date" class="border p-1 w-full" name="data[replacements][{$key-1}][replacement_time]" value="{$vo.replacement_time}" />
+                    </td>
+                    <td class="border border-gray-300 py-2 px-2 text-center">
+                        <input type="text" class="border p-1 w-full" placeholder="填写故障情况" name="data[replacements][{$key-1}][fault_condition]" value="{$vo.fault_condition}" />
+                    </td>
+                </tr>
+                {/volist}
+            </tbody>
+
+            <!-- 在数据区后面自行添加“添加一行”和“删除行”按钮 -->
+            <tr>
+                <td colspan="7" class="border border-gray-300 py-2 px-2 text-center nopdf">
+                    <button type="button" class="px-4 py-2 bg-green-500 text-white rounded" onclick="addRow()">
+                        添加一行
+                    </button>
+                    <button type="button" class="px-4 py-2 bg-red-500 text-white rounded ml-2" onclick="removeRow()">
+                        删除行
+                    </button>
+                </td>
+            </tr>
+        </table>
+
+        <div class="mt-4">
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded nopdf">提交</button>
+			<button type="button" onclick="exportFormToPDF('#add-form', getPDFFileName('关键设备更换记录表'))" class="px-4 py-2 bg-red text-white rounded ml-2 nopdf">
+				导出为PDF
+			</button>
+        </div>
+    </form>
+
+    <script>
+        // 与外部通信相关脚本
+        window.parent.postMessage({ action: "ready" }, "*");
+        window.console = new Proxy(console, {
+            get(target, prop) {
+                if (['log', 'warn', 'error'].includes(prop)) {
+                    return new Proxy(target[prop], {
+                        apply(fn, thisArg, args) {
+                            fn.apply(thisArg, args);
+                            window.parent.postMessage({
+                                action: 'console',
+                                type: prop,
+                                args: args.map((arg) => {
+                                    try {
+                                        return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+                                    } catch (e) {
+                                        return arg;
+                                    }
+                                })
+                            }, '*');
+                        }
+                    });
+                }
+                return target[prop];
+            }
+        });
+    </script>
+</body>
+
+</html>    

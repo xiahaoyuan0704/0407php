@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>组件清洗记录表</title>
+  <!-- Tailwind CSS（开发环境使用） -->
+  <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js/dist/html-docx.js"></script>
+  <style>
+	.text-sm {
+		font-size: 1.2rem;
+	}
+
+	body {
+		font-family: sans-serif;
+	}
+
+	#pdfContent { display: none; }
+	#pdfContent table {
+		width: 100%;
+		border-collapse: collapse;
+		table-layout: fixed;
+		/* 修复边框渲染问题，确保表格布局固定 */
+		border: 1px solid black;
+		/* 显式设置表格外边框 */
+	}
+
+	#pdfContent table,
+	#pdfContent th,
+	#pdfContent td {
+		border: 1px solid black;
+		/* 加强所有单元格边框，确保右边不缺失 */
+		padding: 8px;
+		box-sizing: border-box;
+		/* 防止padding导致边框溢出 */
+	}
+
+	#pdfContent th {
+		background-color: #f2f2f2;
+	}
+	.content{
+		padding:0px;
+	}
+	
+	/* 分页符支持多个表格页 */
+	.page-break { page-break-before: always; }
+	.col-xs-3{
+		width:auto;
+	}
+  </style>
+</head>
+<body class="p-4">
+    <div class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
+  <form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+    <table class="min-w-full border-collapse border border-gray-300 text-sm">
+
+      <!-- 第1行：标题 -->
+      <tr class="bg-gray-200">
+        <th colspan="4" class="border border-gray-300 py-2 px-2 text-center font-bold">
+          组件清洗记录表
+        </th>
+      </tr>
+
+
+      <!-- 第1行：项目名称，后面3列合并为1列 -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center w-1/6">项目名称：</th>
+        <!-- 合并后面3列 -->
+        <td class="border border-gray-300 py-2 px-2" colspan="3">
+			<input id="c-station_id" data-rule="required" data-source="station/index" class="form-control selectpage" name="data[station_id]" type="text" value="{$row.station_id}">
+        </td>
+      </tr>
+
+      <!-- 第2行：日期、天气（4列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">日  期</th>
+        <td class="border border-gray-300 py-2 px-2 text-center">
+          <!-- 点击选择日期 -->
+          <input id="logDate" type="date" class="border p-1 w-full" name="data[log_date]" value="{$row.form_data.log_date}"/>
+        </td>
+        <th class="border border-gray-300 py-2 px-2 text-center">天  气</th>
+        <td class="border border-gray-300 py-2 px-2 text-center">
+          <!-- 天气点击选择，下拉菜单示例 -->
+          <select class="border p-1 w-full" name="data[weather]">
+            <option {if $row.form_data.weather == ""}selected{/if} value="">请选择天气</option>
+            <option {if $row.form_data.weather == "晴"}selected{/if} value="晴">晴</option>
+            <option {if $row.form_data.weather == "多云"}selected{/if} value="多云">多云</option>
+            <option {if $row.form_data.weather == "阴"}selected{/if} value="阴">阴</option>
+            <option {if $row.form_data.weather == "小雨"}selected{/if} value="小雨">小雨</option>
+            <option {if $row.form_data.weather == "大雨"}selected{/if} value="大雨">大雨</option>
+            <option {if $row.form_data.weather == "雪"}selected{/if} value="雪">雪</option>
+          </select>
+        </td>
+      </tr>
+
+      <!-- 第3行：运维人员（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">运维人员：</th>
+        <td colspan="6" class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-1/2" placeholder="填写运维人员" name="data[duty_staff_1]" value="{$row.form_data.duty_staff_1}"/>
+        </td>
+      </tr>
+
+      <!-- 第4行：工作内容（照片）1列，居中 -->
+      <tr>
+        <td colspan="4" class="border border-gray-300 py-2 px-2 text-center font-bold">
+          工作内容（照片）
+        </td>
+      </tr>
+
+      <!-- 第5行：清洗前（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">清洗前</th>
+        <td colspan="3" class="border border-gray-300 py-2 px-2">
+          <div class="flex flex-col items-center gap-2">
+            <!-- 照片预览居中 -->
+            <img
+              id="beforePreview"
+              alt="清洗前照片预览"
+              class="w-24 h-24 hidden border border-gray-200"
+            />
+            <!-- 文件选择按键放到底部 -->
+            
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-8">
+                    <div class="input-group">
+                        <input id="c-img1" data-rule="" class="form-control" size="50" name="data[img1]" type="text" value="{$row.form_data.img1}">
+                        <div class="input-group-addon no-border no-padding">
+                            <span><button type="button" id="faupload-img1" class="btn btn-danger faupload nopdf" data-input-id="c-img1" data-mimetype="image/gif,image/jpeg,image/png,image/jpg,image/bmp" data-multiple="false" data-preview-id="p-img1"><i class="fa fa-upload"></i> {:__('Upload')}</button></span>
+                            <span><button type="button" id="fachoose-img1" class="btn btn-primary fachoose nopdf" data-input-id="c-img1" data-mimetype="image/*" data-multiple="false"><i class="fa fa-list"></i> {:__('Choose')}</button></span>
+                        </div>
+                        <span class="msg-box n-right" for="c-img1"></span>
+                    </div>
+                    <ul class="row list-inline faupload-preview" id="p-img1"></ul>
+                </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- 第6行：清洗中（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">清洗中</th>
+        <td colspan="3" class="border border-gray-300 py-2 px-2">
+          <div class="flex flex-col items-center gap-2">
+            <img
+              id="duringPreview"
+              alt="清洗中照片预览"
+              class="w-24 h-24 hidden border border-gray-200"
+            />
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-8">
+                    <div class="input-group">
+                        <input id="c-img2" data-rule="" class="form-control" size="50" name="data[img2]" type="text" value="{$row.form_data.img2}">
+                        <div class="input-group-addon no-border no-padding">
+                            <span><button type="button" id="faupload-img2" class="btn btn-danger faupload nopdf" data-input-id="c-img2" data-mimetype="image/gif,image/jpeg,image/png,image/jpg,image/bmp" data-multiple="false" data-preview-id="p-img2"><i class="fa fa-upload"></i> {:__('Upload')}</button></span>
+                            <span><button type="button" id="fachoose-img2" class="btn btn-primary fachoose nopdf" data-input-id="c-img2" data-mimetype="image/*" data-multiple="false"><i class="fa fa-list"></i> {:__('Choose')}</button></span>
+                        </div>
+                        <span class="msg-box n-right" for="c-img2"></span>
+                    </div>
+                    <ul class="row list-inline faupload-preview" id="p-img2"></ul>
+                </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- 第7行：清洗后（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">清洗后</th>
+        <td colspan="3" class="border border-gray-300 py-2 px-2">
+          <div class="flex flex-col items-center gap-2">
+            <img
+              id="afterPreview"
+              alt="清洗后照片预览"
+              class="w-24 h-24 hidden border border-gray-200"
+            />
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-8">
+                    <div class="input-group">
+                        <input id="c-img3" data-rule="" class="form-control" size="50" name="data[img3]" type="text" value="{$row.form_data.img3}">
+                        <div class="input-group-addon no-border no-padding">
+                            <span><button type="button" id="faupload-img3" class="btn btn-danger faupload nopdf" data-input-id="c-img3" data-mimetype="image/gif,image/jpeg,image/png,image/jpg,image/bmp" data-multiple="false" data-preview-id="p-img3"><i class="fa fa-upload"></i> {:__('Upload')}</button></span>
+                            <span><button type="button" id="fachoose-img3" class="btn btn-primary fachoose nopdf" data-input-id="c-img3" data-mimetype="image/*" data-multiple="false"><i class="fa fa-list"></i> {:__('Choose')}</button></span>
+                        </div>
+                        <span class="msg-box n-right" for="c-img3"></span>
+                    </div>
+                    <ul class="row list-inline faupload-preview" id="p-img3"></ul>
+                </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- 第8行：工作量确认（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">工作量确认</th>
+        <td colspan="3" class="border border-gray-300 py-2 px-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="font-semibold">负责人：</label>
+              <input type="text" class="border p-1 w-full mt-1" placeholder="负责人" name="data[duty_staff_2]" value="{$row.form_data.duty_staff_2}"/>
+            </div>
+            <div>
+              <label class="font-semibold">日期：</label>
+          <input type="date" class="border p-1 w-full" name="data[log_date1]" value="{$row.form_data.log_date1}"/>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="mt-4">
+		<button type="submit" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">提交</button>
+		<button type="button" onclick="generateWord()" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">生成WORD</button>
+    </div>
+  </form>
+</div>
+<div id="pdfContent">
+  <table style="width:100%;border-collapse:collapse;font-size:16px;">
+    <tr>
+      <th colspan="4" style="font-size:22px;height:50px;text-align:center;font-weight:bold;">
+        组件清洗记录表
+      </th>
+    </tr>
+    <tr>
+      <th style="border:1px solid #222;text-align:center;">项目名称：</th>
+      <td colspan="3" style="border:1px solid #222;">
+        <span id="pdf-station"></span>
+      </td>
+    </tr>
+    <tr>
+      <th style="border:1px solid #222;text-align:center;">日 期</th>
+      <td style="border:1px solid #222;text-align:center;"><span id="pdf-date"></span></td>
+      <th style="border:1px solid #222;text-align:center;">天 气</th>
+      <td style="border:1px solid #222;text-align:center;"><span id="pdf-weather"></span></td>
+    </tr>
+    <tr>
+      <th style="border:1px solid #222;text-align:center;">运维人员：</th>
+      <td colspan="3" style="border:1px solid #222;"><span id="pdf-duty_staff_1"></span></td>
+    </tr>
+    <tr>
+      <td colspan="4" style="border:1px solid #222;text-align:center;font-weight:bold;">
+        工作内容（照片）
+      </td>
+    </tr>
+    <tr>
+      <th style="border:1px solid #222;text-align:center;">清洗前</th>
+      <td colspan="3" style="border:1px solid #222;text-align:center;">
+        <img id="pdf-img1" src="" style="display:inline-block;max-width:160px;max-height:160px;" alt="清洗前照片" />
+      </td>
+    </tr>
+    <tr>
+      <th style="border:1px solid #222;text-align:center;">清洗中</th>
+      <td colspan="3" style="border:1px solid #222;text-align:center;">
+        <img id="pdf-img2" src="" style="display:inline-block;max-width:160px;max-height:160px;" alt="清洗中照片" />
+      </td>
+    </tr>
+    <tr>
+      <th style="border:1px solid #222;text-align:center;">清洗后</th>
+      <td colspan="3" style="border:1px solid #222;text-align:center;">
+        <img id="pdf-img3" src="" style="display:inline-block;max-width:160px;max-height:160px;" alt="清洗后照片" />
+      </td>
+    </tr>
+    <tr>
+      <th style="border:1px solid #222;text-align:center;">工作量确认</th>
+      <td colspan="3" style="border:1px solid #222;">
+        <div>
+          <span class="font-semibold">负责人：</span><span id="pdf-duty_staff_2"></span>
+          &nbsp;&nbsp;&nbsp;
+          <span class="font-semibold">日期：</span><span id="pdf-date1"></span>
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+<script>
+function urlToBase64(url) {
+  return new Promise((resolve, reject) => {
+    if (!url) { resolve(""); return; }
+    // 已是DataURL，直接返回
+    if (url.startsWith("data:")) { resolve(url); return; }
+    const img = new Image();
+    // 重要！允许跨域图片
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        const dataURL = canvas.toDataURL();
+        resolve(dataURL);
+      } catch (e) { reject(e); }
+    };
+    img.onerror = function(e){
+      resolve(""); // 加容错，遇404等就设空
+    }
+    img.src = url;
+  });
+}
+async function generateWord() {
+  // 1. 基本字段同步
+  document.getElementById('pdf-station').textContent =
+    document.getElementById('c-station_id_text').value || '';
+  document.getElementById('pdf-date').textContent =
+    document.getElementById('logDate').value || '';
+  // 天气
+  var weatherSel = document.querySelector('[name="data[weather]"]');
+  var weatherTxt = '';
+  if(weatherSel){
+    var selIdx = weatherSel.selectedIndex;
+    if(selIdx >= 0) weatherTxt = weatherSel.options[selIdx].text.replace('请选择天气','');
+  }
+  document.getElementById('pdf-weather').textContent = weatherTxt;
+  document.getElementById('pdf-duty_staff_1').textContent =
+    document.querySelector('[name="data[duty_staff_1]"]').value || '';
+  document.getElementById('pdf-duty_staff_2').textContent =
+    document.querySelector('[name="data[duty_staff_2]"]').value || '';
+  document.getElementById('pdf-date1').textContent =
+    document.querySelector('[name="data[log_date1]"]').value || '';
+
+  // 2. 图片三连，全部转为Base64再填到pdfContent
+  const arr = [
+    {input: 'c-img1', img: 'pdf-img1'},
+    {input: 'c-img2', img: 'pdf-img2'},
+    {input: 'c-img3', img: 'pdf-img3'},
+  ];
+  await Promise.all(arr.map(async (item) => {
+    const url = document.getElementById(item.input)?.value;
+    const base64 = await urlToBase64(url);
+    const imgNode = document.getElementById(item.img);
+    if (base64) {
+      imgNode.src = base64;
+      imgNode.style.display = '';
+    } else {
+      imgNode.src = '';
+      imgNode.style.display = 'none';
+    }
+  }));
+
+  // 3. 导出Word
+  var src = document.getElementById('pdfContent');
+  var clone = src.cloneNode(true);
+  clone.style.display = 'block';
+  clone.querySelectorAll('[style]').forEach(el=>{
+    el.style.width = '';
+    el.style.maxWidth = '';
+    el.style.minWidth = '';
+  });
+  var css = `@page { size: A4; margin: 20mm; }
+body { font-family: "Microsoft YaHei", Arial, sans-serif; font-size: 12pt; }
+table { width: 100% !important; border-collapse: collapse; table-layout: fixed; }
+th, td { border: 1px solid #222; padding: 6pt; box-sizing: border-box; }
+th { background: #f2f2f2; font-weight: 600; text-align: center; }
+img { max-width: 160px; max-height: 160px; display:inline-block; }`;
+  var html = 
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body>' 
+    + clone.innerHTML + '</body></html>';
+  var blob = window.htmlDocx.asBlob(html, {
+      orientation: 'portrait',
+      margins: { top: 720, right: 720, bottom: 720, left: 720 }
+  });
+
+  var station = document.getElementById('c-station_id_text').value || '';
+  var date = document.getElementById('logDate').value || '';
+  var filename = station + '-组件清洗记录表-' + date + '.docx';
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+</script>
+<script>
+window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>

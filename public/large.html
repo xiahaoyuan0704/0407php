@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <!-- Use correct character set. -->
+        <meta charset="utf-8" />
+        <!-- Tell IE to use the latest, best version. -->
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <!-- Make the application on mobile take up the full browser screen and disable user scaling. -->
+        <meta name="viewport"
+            content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no" />
+        <title>Hello World!</title>
+        <style>
+            @import url(/assets/Cesium/Widgets/widgets.css);
+            @import url(/assets/Cesium/bucket.css);
+            html,
+            body,
+            #cesiumContainer {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+            canvas{
+                aspect-ratio: auto 100 / 100;
+            }
+        </style>
+    </head>
+    <script src="/assets/Cesium/Cesium.js"></script>
+    <script src="__CDN__/assets/libs/jquery/dist/jquery.min.js"></script>
+    <body>
+        <div id="cesiumContainer" class="fullSize"></div>
+        <div id="loadingOverlay">
+            <h1>Loading...</h1>
+        </div>
+        <div id="toolbar"></div>
+        <div id="latitude"></div>
+        <!-- <div class="fanhui"><img src="/assets/img/fanhui.png"></div> -->
+
+        <script type="text/javascript">
+            Cesium.Ion.defaultAccessToken = ''; // 替换为你实际的 Cesium ion 访问令牌
+            // 初始化Cesium Viewer
+            var viewer = new Cesium.Viewer('cesiumContainer', {
+                shouldAnimate: true,
+                imageryProvider: false, // 禁用默认影像图层
+                baseLayerPicker: false, // 禁用底图图层选择器
+                timeline: false, // 禁用时间轴
+                animation: false // 禁用时钟控件
+            });
+        </script>
+        <script src="/assets/js/map.js"></script>
+    </body>
+</html>

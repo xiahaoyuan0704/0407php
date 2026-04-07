@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <style>
+        /* 轮播图容器样式 */
+       .slider {
+            position: relative;
+            width: 98%;
+            height: 98%;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        /* 图片列表样式 */
+       .slider ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+        }
+
+        /* 图片样式 */
+       .slider ul li {
+            width: 100%;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+       .slider ul li img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 保持图片宽高比并覆盖容器 */
+            display: block;
+        }
+
+        /* 左右切换按钮样式 */
+       .slider .prev,
+       .slider .next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            text-align: center;
+            line-height: 30px;
+            cursor: pointer;
+            border-radius: 50%;
+            font-weight: 800;
+        }
+
+       .slider .prev {
+            left: 10px;
+        }
+
+       .slider .next {
+            right: 10px;
+        }
+
+        /* 下标指示点容器样式 */
+       .slider .dots {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* 下标指示点样式 */
+       .slider .dots span {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: #ccc;
+            border-radius: 50%;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+
+        /* 激活的下标指示点样式 */
+       .slider .dots span.active {
+            background-color: #f00;
+        }
+    </style>
+    <style>
+        @import url(/assets/Cesium/Widgets/widgets.css);
+        @import url(/assets/Cesium/bucket.css);
+
+        html,
+        body,
+        #cesiumContainer {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        #content,
+        #main,
+       .col-lg-12,
+       .row,
+       .tab-content {
+            height: 100%;
+            /* 设置 box-sizing 为 border-box，避免内边距和边框影响高度计算 */
+            box-sizing: border-box; 
+        }
+
+       .row {
+            height: 100%;
+            width: 100%;
+            margin-left: 0px;
+            margin-right: 0px;
+            box-sizing: border-box;
+        }
+
+       .top {
+            position: fixed;
+            height: 100px;
+            width: 100%;
+            background: url(/assets/img/top.png);
+            z-index: 3;
+            background-size: 100% 100%;
+            top: 0;
+            left: 0;
+        }
+
+       .topname {
+            line-height: 80px;
+            font-size: 36px;
+            text-align: center;
+            font-weight: 800;
+        }
+
+       .clock {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 18px;
+        }
+
+       .left {
+            position: fixed;
+            width: 23%;
+            z-index: 2;
+            left: 0;
+            padding-top: 40px;
+            height: calc(100% - 30px); /* 设置高度为视口高度减去顶部元素高度 */
+            box-sizing: border-box;
+        }
+
+       .right {
+            position: fixed;
+            width: 23%;
+            z-index: 2;
+            right: 0;
+            padding-top: 40px;
+            height: calc(100% - 30px); /* 设置高度为视口高度减去顶部元素高度 */
+            box-sizing: border-box;
+        }
+        .bottom{
+            position: fixed;
+            height: 26.9%;
+            width: 54%;
+            margin-left:23%;
+            bottom: 0px; 
+            z-index: 2;
+            left: 0;
+            background: url(/assets/img/zhankuang.png);
+            background-size: 100% 100%;
+			padding:5px;
+			display: flex;        /* 开启Flex布局 */
+			flex-direction: column; /* 垂直方向排列 */
+        }
+		
+		/* 5. 核心：.panel-body 自适应 + 滚动 */
+		.panel-body {
+			flex: 1;              /* 填充剩余高度 */
+			overflow-y: auto;     /* 内容超出时显示垂直滚动条 */
+			box-sizing: border-box; /* 内边距不影响高度计算 */
+		}
+		
+		.pull-top-left{
+            background: url(/assets/img/toptitle.png);
+            background-size: 100% 100%; 
+        }
+		.pull-top-right{
+            background: url(/assets/img/toprighttile.png);
+            background-size: 100% 100%; 
+        }
+        .nav-tabs{
+            border-bottom:0;
+        }
+       .nav-tabs-custom,.nav-tabs-custom > .tab-content{
+            background:0;
+            box-sizing: border-box;
+			height:85%;
+        }
+        .nav-tabs-custom {
+            /* 设置明确的高度，这里使用 calc 函数根据布局计算高度 */
+            margin-bottom: 10px;
+        }
+       .no-padding{
+            display: flex;
+            box-sizing: border-box;
+        }
+       .no-padding .zong{
+            width: 33.33%;
+            text-align: center;
+        }
+       .nav-tabs-custom > .nav-tabs > li.header{
+            color: #fff;
+			margin-top: 8px;
+			line-height: clamp(12px, 1vw, 24px);
+			padding: 0 0px 0px 40px;
+			font-size: clamp(12px, 1vw, 20px);
+			width: 80%;
+        }
+       .nav-tabs-custom > .nav-tabs{
+            margin: 0px 2px 0px 2px;
+			height:15%;
+			display:flex;
+        }
+		.zongtitle {
+			color: #15f1bb;
+			font-size: 14px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.shuzhi {
+			font-size: clamp(12px, 2vw, 48px);
+			color: #24dcf7;
+		}
+        .suoyou{
+            position: absolute;
+            display: flex;
+            text-align: center;
+            width: calc(100% - 35px);
+            top: 47%;
+            font-size: 18px;
+        }
+        .suoyou .stl{
+            width: 20%;
+        }
+        .suoyou .stz{
+            width: 60%;
+        }
+        .suoyou .str{
+            width: 20%;
+        }
+        .suoyou .str .num{
+            color: #f53028;
+        }
+        .no-padding iframe{
+            width: 100%;
+            height: 100%;
+        }
+        .fixed-table-toolbar{
+            display: none;
+        }
+        .panel-body{
+            background: #12345adb;
+            padding:0;
+        }
+        thead{
+            background: #11549c;
+            border-bottom: 1px #437ebe solid;
+        }
+        .bootstrap-table .table>thead>tr>th{
+            border-bottom: 1px #437ebe solid;
+        }
+        .table-striped > tbody > tr{
+            background: #0e1d47c9;
+            border-bottom: 1px #203e62 solid;
+        }
+        .table-striped > tbody > tr:nth-of-type(odd) {
+            background-color: #0e1d47c9;
+        }
+        .table-striped > tbody > tr:hover {
+            background: #11549c;
+            border-bottom: 1px #437ebe solid;
+        }
+        .table-bordered > thead > tr > th, .table-bordered > tbody > tr > th, .table-bordered > tfoot > tr > th, .table-bordered > thead > tr > td, .table-bordered > tbody > tr > td, .table-bordered > tfoot > tr > td {
+            border: 0;
+        }
+        .table-bordered{
+            border: 0;
+        }
+        .bootstrap-table .table:not(.table-condensed) > tbody > tr > th, .bootstrap-table .table:not(.table-condensed) > tfoot > tr > th, .bootstrap-table .table:not(.table-condensed) > thead > tr > td, .bootstrap-table .table:not(.table-condensed) > tbody > tr > td, .bootstrap-table .table:not(.table-condensed) > tfoot > tr > td {
+            padding: 8px 15px;
+            height: 40px;
+        }
+        
+        /*右上样式*/
+		.right{
+            background: url(/assets/img/back_R.png);
+            background-size: 100% 100%; 
+		}
+        .righttop_title{
+            display: flex;
+            width: 100%;
+            font-size: 18px;
+            line-height: 60px;
+        }
+        .righttop_title div{
+            width: 50%;
+            text-align: center;
+        }
+        .righttop_con{
+            display: flex;
+            width: 100%;
+            height: 40px;
+            line-height: 40px;
+            text-align: center;
+            border-right: 1px solid #0ecaff;
+        }
+        .righttop_con div{
+            width: 33%;
+            text-align: center;
+            font-size: 15px;
+        }
+        .righttop_con img{
+            width: 25px;
+            height: 25px;
+        }
+        .righttop_con_num1{
+            color: #2793c6;
+        }
+        .righttop_con_num2{
+            color: #d24347;
+        }
+        .righttop_con_num3{
+            color: #c08a11;
+        }
+        .righttop_con_num4{
+            color: #666769;
+        }
+
+		.left{
+            background: url(/assets/img/back_L.png);
+            background-size: 100% 100%; 
+		}
+        .apiinfo{
+            height: calc(45% - 10px);;
+            line-height: 40px;
+            padding-top: 20px;
+        }
+        .left .charts-custom{
+            background: url(/assets/img/left.png);
+            background-size: 100% 100%; 
+        }
+
+        .right .charts-custom{
+            background: url(/assets/img/right.png);
+            background-size: 100% 100%; 
+        }
+        .nav > li > a{
+            padding: 2px;
+        }
+        .connectedSortable{
+            padding: 0;
+        }
+        .nav-tabs-custom > .nav-tabs > li > a{
+            color: #4397fd;
+			line-height: 34px;
+			white-space: nowrap;
+        }
+        .nav-tabs-custom > .nav-tabs > li.active{
+            border: 0px;
+            margin-top:2px; 
+            color: #f39c12;
+        }
+        .nav-tabs-custom > .nav-tabs > li.active a{
+            color: #f39c12;
+        }
+		.nav-tabs-custom > .nav-tabs.pull-right > li{
+			flex:inherit;
+			white-space: nowrap;
+		}
+        .nav-tabs-custom > .nav-tabs.pull-right > li:first-of-type.active > a {
+            background: #00000000;
+            border-left-color: #00000000;
+            color: #f39c12;
+			line-height:32px;
+        }
+        .nav-tabs-custom > .nav-tabs > li.active > a, .nav-tabs-custom > .nav-tabs > li.active:hover > a{
+            background: #00000000;
+            border-left-color: #00000000;
+            border-right-color: #00000000;
+            color: #f39c12;
+        }
+        /* 隐藏下拉菜单，默认不显示 */
+        #year-dropdown {
+            background: #00000000;
+            border: 0;
+            color: #fff;
+        }
+
+        #year-dropdown option{
+            background: #00000000;
+            border: 0;
+            color: #000;
+        }
+        .cesium-infoBox-visible {
+			z-index: 1000;
+			position: fixed;
+			left: 50%;
+			transform: translateX(-50%);
+			top: 200px;
+		}
+            
+    </style>
+    <style>
+		/* 父容器：确保高度和定位上下文 */
+		.nav-tabs-custom.charts-custom {
+			position: relative;
+			overflow: hidden;
+		}
+
+		/* 漂浮式卡片容器：调整为相对定位 */
+		.api-float {
+			position: relative;
+			width: 100%;
+			height: calc(100% - 40px); /* 减去标题高度 */
+			padding: 20px;
+			box-sizing: border-box;
+		}
+
+		/* 单个数据卡片 - 基础样式 */
+		.api-card {
+			position: absolute;
+			text-align: center;
+			color: #FFFFFF;
+			width: 33%;
+			transition: all 0.3s ease;
+			padding:0px 15px 15px 15px;
+			box-sizing: border-box;
+			background:url('/assets/img/ribg.png');
+			background-size:100% 100%;
+		}
+
+		/* 错落布局 - 分别设置不同位置 */
+		.api-card:nth-child(1) {
+			left: 17%;
+			top: 10%;
+		}
+
+		.api-card:nth-child(2) {
+			left: 33.33%;
+			top: 50%;
+		}
+
+		.api-card:nth-child(3) {
+			left: 50%;
+			top: 10%;
+		}
+
+		.api-card:nth-child(4) {
+			left: 0%;
+			top: 50%;
+		}
+
+		.api-card:nth-child(5) {
+			left: 66.66%;
+			top: 50%;
+		}
+
+		/* 鼠标悬停效果增强 */
+		.api-card:hover {
+			transform: translateY(-8px) scale(1.05);
+			z-index: 10;
+		}
+
+		/* 环形背景（核心效果） */
+		.api-card::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 80px;
+			height: 80px;
+			border-radius: 50%;
+			transform: translate(-50%, -50%);
+			box-shadow: 0 0 30px rgba(0, 198, 255, 0.5);
+			z-index: 1;
+			animation: glow 2s infinite alternate; /* 呼吸动画 */
+		}
+
+		/* 呼吸动画 */
+		@keyframes glow {
+			from {
+				box-shadow: 0 0 20px rgba(0, 198, 255, 0.5);
+				transform: translate(-50%, -50%) scale(0.95);
+			}
+			to {
+				box-shadow: 0 0 40px rgba(0, 198, 255, 0.8);
+				transform: translate(-50%, -50%) scale(1.05);
+			}
+		}
+
+		/* 标题样式 */
+		.card-title {
+			position: relative;
+			z-index: 2;
+			font-size: 12px;
+			margin-bottom: 5px;
+			color: #b3f0ff;
+			white-space: nowrap;
+		}
+
+		/* 数值样式 */
+		.card-value {
+			position: relative;
+			z-index: 2;
+			font-size: 28px;
+			font-weight: bold;
+			color: #ffffff;
+		}
+
+		/* 响应式调整 - 在小屏幕上恢复水平布局 */
+		@media (max-width: 768px) {
+			.api-card {
+				position: relative;
+				width: 100%;
+				left: 0 !important;
+				top: 0 !important;
+				margin-bottom: 20px;
+			}
+			
+			.api-float {
+				display: flex;
+				flex-direction: column;
+				height: auto;
+			}
+		}
+    </style>
+    <style>
+		/* 容器布局：均匀分布+对齐 */
+		.righttop {
+            position: fixed;
+			display: flex;
+			align-items: center;
+			justify-content: space-around; /* 替代 gap，兼容旧版 */
+			padding: 10px 0;
+			box-sizing: border-box;
+            top: 100px;
+            left: 23%;
+            width: 54%;
+            z-index: 1;
+		}
+
+		/* 通用卡片样式 */
+		.status-card {
+			display: flex;
+			align-items: center;
+			background: rgba(255,255,255,0.08);
+			padding: 5px 8px;
+			min-width: 15%; /* 统一宽度，适配设计图 */
+			transition: transform 0.3s ease, box-shadow 0.3s ease;
+			background:url('/assets/img/topbg.png');
+			background-size:100% 100%;
+		}
+
+		/* 悬停动效：轻微上浮+发光 */
+		.status-card:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 0 15px rgba(255,255,255,0.1);
+		}
+
+		/* 图标容器：控制大小 */
+		.card-icon {
+			width: 40px;
+			height: 40px;
+			display: flex;
+			align-items: center;
+			justify-content: right;
+			flex: 1;
+		}
+		.card-icon img {
+			width: 40px;
+			height: auto;
+		}
+
+		/* 文字内容区：垂直排列 */
+		.card-content {
+			display: flex;
+			flex-direction: column;
+		}
+
+		/* 标题样式：小字体+浅色调 */
+		.card-title {
+			font-size: 14px;
+			color: #b3f0ff; /* 浅蓝灰，匹配设计图质感 */
+			margin-bottom: 0px;
+		}
+
+		/* 数字+箭头：大字体+对比色 */
+		.card-number {
+			font-size: 36px;
+			line-height:32px;
+			font-weight: bold;
+			color: #ffffff;
+		}
+		.arrow {
+			font-size: 12px;
+			color: #40a9ff; /* 箭头颜色：亮蓝色 */
+			margin-left: 3px;
+			vertical-align: middle;
+		}
+
+		/* 色彩区分：每个卡片的边框/阴影颜色 */
+		.card-total {
+			color: #00c6ff;
+		}
+		.card-normal {
+			color: #28d08a;
+		}
+		.card-alarm {
+			color: #ff4d4f;
+		}
+		.card-error {
+			color: #ffc107;
+		}
+		.card-offline {
+			color: #999;
+		}
+
+		/* 响应式适配：小屏幕自动换行 */
+		@media (max-width: 768px) {
+			.righttop {
+				flex-wrap: wrap;
+				gap: 10px;
+			}
+			.status-card {
+				min-width: 120px;
+			}
+		}
+    </style>
+    <style>
+		.weather-widget {
+			position: fixed;
+			top: 5px;
+			left: 15px;
+			z-index: 9999;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 8px 12px;
+			border-radius: 6px;
+			color: #fff;
+			font-size: 14px;
+		}
+
+		/* 天气图标样式（FastAdmin 图标放大） */
+		.weather-widget .fa {
+			font-size: 20px;
+			width: 24px; /* 固定宽度确保对齐 */
+			text-align: center;
+		}
+
+		/* 信息文本样式 */
+		.weather-info {
+			white-space: nowrap; /* 防止换行 */
+		}
+
+		/* 分隔符样式 */
+		.weather-separator {
+			color: #b3f0ff;
+			opacity: 0.6;
+		}
+
+		/* 响应式调整 */
+		@media (max-width: 768px) {
+			.weather-widget {
+				top: 10px;
+				left: 10px;
+				gap: 8px;
+				font-size: 12px;
+			}
+			.weather-widget .fa {
+				font-size: 18px;
+			}
+		}
+	
+    </style>
+    <script src="/assets/Cesium/Cesium.js"></script>
+    <script src="__CDN__/assets/libs/jquery/dist/jquery.min.js"></script>
+</head>
+
+<body>
+    <div>
+        <div class="top">
+            <div class="topname">光伏电站智慧管控平台</div>
+            <div class="clock"></div>
+        </div>
+        <div class="con">
+            <div class="left">
+                <section class="col-lg-12 connectedSortable">
+                    <div class="nav-tabs-custom charts-custom" style="height: 32%; position: relative;">
+						<ul class="nav nav-tabs pull-top-left">
+							<li class="pull-left header">电站KPI</li>
+						</ul>
+
+						<!-- 漂浮式数据卡片容器 -->
+						<div class="api-float">
+							<div class="api-card">
+								<div class="card-title"><i class="fa fa-battery-2"></i> 总发电量（<span id="zongfa_u">KWh</span>）</div>
+								<div class="card-value" id="zongfa">0</div>
+							</div>
+							<div class="api-card">
+								<div class="card-title"><i class="fa fa-exchange"></i> 上网电量（<span id="jieyue_u">KWh</span>）</div>
+								<div class="card-value" id="jieyue">0</div>
+							</div>
+							<div class="api-card">
+								<div class="card-title"><i class="fa fa-cogs"></i> 自用电量（<span id="jianpai_u">KWh</span>）</div>
+								<div class="card-value" id="jianpai">0</div>
+							</div>
+							<div class="api-card">
+								<div class="card-title"><i class="fa fa-bicycle"></i> 减少碳排放（<span id="tan_u">t</span>）</div>
+								<div class="card-value" id="tan">0</div>
+							</div>
+							<div class="api-card">
+								<div class="card-title"><i class="fa fa-cogs"></i> 等效植树（<span id="tree_u">棵</span>）</div>
+								<div class="card-value" id="tree">0</div>
+							</div>
+						</div>
+					</div>
+
+                    <!-- Custom tabs (Charts with tabs)-->
+                    <div class="nav-tabs-custom charts-custom" style="height: 34%;">
+                        <!-- Tabs within a box -->
+                        <ul class="nav nav-tabs pull-top-left">
+                            <li class="pull-left header">电站发电量/收益</li>
+                            <li class="active"><a href="#dinaliang-chart" data-toggle="tab">累计电量</a></li>
+                            <li><a href="#shouyi-chart" data-toggle="tab">累计收益</a></li>
+                        </ul>
+                        <div class="tab-content no-padding">
+                            <!-- Morris chart - Sales -->
+                            <div class="chart tab-pane active" id="dinaliang-chart" style="position: relative; height: 100%;"></div>
+                            <div class="chart tab-pane" id="shouyi-chart" style="position: relative; height: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Custom tabs (Charts with tabs)-->
+                    <div class="nav-tabs-custom charts-custom" style="height: 34%;">
+                        <!-- Tabs within a box -->
+                        <ul class="nav nav-tabs pull-top-left">
+                            <li class="pull-left header">发电量月度统计</li>
+                            <li style="width: 20%;"></li>
+                            <li class="active">
+                                <a href="#dinaliang-chart" data-toggle="tab" id="year-selector">
+                                    <select id="year-dropdown">
+                                        <option value="{:date('Y', strtotime('-5 year'))}">{:date('Y', strtotime('-5 year'))}</option>
+                                        <option value="{:date('Y', strtotime('-4 year'))}">{:date('Y', strtotime('-4 year'))}</option>
+                                        <option value="{:date('Y', strtotime('-3 year'))}">{:date('Y', strtotime('-3 year'))}</option>
+                                        <option value="{:date('Y', strtotime('-2 year'))}">{:date('Y', strtotime('-2 year'))}</option>
+                                        <option value="{:date('Y', strtotime('-1 year'))}">{:date('Y', strtotime('-1 year'))}</option>
+                                        <option selected value="{:date('Y')}">{:date('Y')}</option>
+                                    </select>
+                                </a>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content no-padding">
+                            <!-- Morris chart - Sales -->
+                            <div class="chart tab-pane active" id="fadian-chart" style="position: relative; height: 100%;"></div>
+                        </div>
+                    </div>
+
+                </section>
+            </div>
+            <div class="right">
+                
+                <section class="col-lg-12 connectedSortable">
+
+                    <!-- Custom tabs (Charts with tabs)-->
+                    <div class="nav-tabs-custom charts-custom" style="height: 32%;">
+                        <!-- Tabs within a box -->
+                        <ul class="nav nav-tabs pull-top-right">
+                            <li class="pull-left header">告警统计</li>
+                        </ul>
+                        <div class="tab-content no-padding">
+                            <!-- Morris chart - Sales -->
+                            <div class="chart tab-pane active" id="gaojing-chart" style="position: relative; height: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Custom tabs (Charts with tabs)-->
+                    <div class="nav-tabs-custom charts-custom" style="height: 34%;">
+                        <!-- Tabs within a box -->
+                        <ul class="nav nav-tabs pull-top-right">
+                            <li class="pull-left header">实时告警</li>
+                        </ul>
+                        <div class="tab-content no-padding">
+                            <!-- Morris chart - Sales -->
+                            <div class="chart tab-pane active" id="shishi-chart" style="position: relative; height: 100%;"></div>
+
+                            <!-- <div class="suoyou">
+                                <div class="stl">
+                                    <div id="yihuifu">0</div>
+                                    <div>已恢复</div>
+                                </div>
+                                <div class="stz">
+                                </div>
+                                <div class="str">
+                                    <div id="weichuli" class="num">0</div>
+                                    <div>未处理</div>
+                                </div>
+                            </div> -->
+                        </div>
+                    </div>
+
+                    <div class="nav-tabs-custom charts-custom" style="height: 34%;">
+                        <!-- Tabs within a box -->
+                        <ul class="nav nav-tabs pull-top-right">
+                            <li class="pull-left header">电站监控</li>
+                            <li><a target="_blank" class="btn-success" href="/fast.php/station/videoall">全部监控</a></li>
+                        </ul>
+                        <div class="tab-content no-padding">
+                            <!-- 轮播图容器 -->
+                            <div class="slider">
+                                <!-- 图片列表 -->
+                                <ul>
+                                    {volist name="list" id="vo"}
+                                        <li><iframe
+                                              src="https://open.ys7.com/ezopen/h5/iframe?url=ezopen://open.ys7.com/{$vo.deviceSerial}/{$vo.channelNo}.hd.live&amp;autoplay=1&amp;accessToken={$accessToken}" -->
+                                              id="ysOpenDevice"
+                                              allowfullscreen
+                                            >
+                                            </iframe>
+                                        </li>
+                                    {/volist}
+                                </ul>
+                                <!-- 左切换按钮 -->
+                                <div class="prev">&lt;</div>
+                                <!-- 右切换按钮 -->
+                                <div class="next">&gt;</div>
+                                <!-- 下标指示点 -->
+                                <div class="dots"></div>
+                            </div>
+                            
+                        </div>
+                    </div>
+
+                </section>
+            </div>
+        </div>
+        <div class="bottom">
+            <div class="panel-body">
+                <div id="myTabContent" class="tab-content">
+                    <div class="tab-pane fade active in" id="one">
+                        <div class="widget-body">
+                            <table id="table" class="table table-striped table-bordered table-hover table-nowrap"
+                                   data-operate-edit="{:$auth->check('station/edit')}"
+                                   data-operate-del="{:$auth->check('station/del')}"
+                                   width="100%">
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="righttop">
+			<!-- 电站总数 -->
+			<div class="status-card">
+				<div class="card-content">
+					<div class="card-title">电站总数</div>
+					<div class="card-number card-total" id="righttop_con_num">0<span style="font-size:12px;">个</span></div>
+				</div>
+				<div class="card-icon">
+					<img src="/assets/img/zong.png">
+				</div>
+			</div>
+			
+			<!-- 正常电站 -->
+			<div class="status-card">
+				<div class="card-content">
+					<div class="card-title">正常电站</div>
+					<div class="card-number card-normal" id="righttop_con_num1">0<span style="font-size:12px;">个</span></div>
+				</div>
+				<div class="card-icon">
+					<img src="/assets/img/zheng.png">
+				</div>
+			</div>
+			
+			<!-- 告警电站 -->
+			<div class="status-card">
+				<div class="card-content">
+					<div class="card-title">告警电站</div>
+					<div class="card-number card-alarm" id="righttop_con_num2">0<span style="font-size:12px;">个</span></div>
+				</div>
+				<div class="card-icon">
+					<img src="/assets/img/gao.png">
+				</div>
+			</div>
+			
+			<!-- 异常电站 -->
+			<div class="status-card">
+				<div class="card-content">
+					<div class="card-title">故障电站</div>
+					<div class="card-number card-error" id="righttop_con_num3">0<span style="font-size:12px;">个</span></div>
+				</div>
+				<div class="card-icon">
+					<img src="/assets/img/gu.png">
+				</div>
+			</div>
+			
+			<!-- 断连电站 -->
+			<div class="status-card">
+				<div class="card-content">
+					<div class="card-title">断连电站</div>
+					<div class="card-number card-offline" id="righttop_con_num4">0<span style="font-size:12px;">个</span></div>
+				</div>
+				<div class="card-icon">
+					<img src="/assets/img/duan.png">
+				</div>
+			</div>
+		</div>
+		
+		<!-- 天气组件：左上角固定 -->
+		<div class="weather-widget">
+			<!-- 天气图标（FastAdmin 图标库） -->
+			<i class="fa" id="weatherIcon"></i>
+			
+			<!-- 天气信息（同一行排列） -->
+			<span class="weather-info" id="weatherDate"></span>
+			<span class="weather-separator">|</span>
+			<span class="weather-info" id="weatherTemp"></span>
+			<span class="weather-separator">|</span>
+			<span class="weather-info" id="weatherDesc"></span>
+		</div>
+    </div>
+    <div id="cesiumContainer" class="fullSize"></div>
+    <div id="loadingOverlay">
+        <h1>Loading...</h1>
+    </div>
+    <div id="toolbar"></div>
+    <div id="latitude"></div>
+    <!-- <div class="fanhui"><img src="/assets/img/fanhui.png"></div> -->
+
+    <script type="text/javascript">
+        Cesium.Ion.defaultAccessToken = ''; // 替换为你实际的 Cesium ion 访问令牌
+        // 初始化Cesium Viewer
+        var viewer = new Cesium.Viewer('cesiumContainer', {
+            shouldAnimate: true,
+            imageryProvider: false, // 禁用默认影像图层
+            baseLayerPicker: false, // 禁用底图图层选择器
+            timeline: false, // 禁用时间轴
+            animation: false, // 禁用时钟控件
+			
+			contextOptions: {
+				requestWebgl2: true  // ★★★ 使深度纹理生效，pickPosition才能在模型表面用
+			}
+        });
+    </script>
+    <script src="/assets/js/map.js"></script>
+    <script type="text/javascript">
+        var list = <?php echo json_encode($result); ?>;
+        console.log(list)
+        
+        viewer.camera.setView({
+            destination: Cesium.Cartesian3.fromDegrees(117.227436, 29.020673, 120000),
+            orientation: {
+                heading: 0.0, // 东正方向，0不用动
+                pitch: Cesium.Math.toRadians(-22), // 向下45度
+                roll: 0.0
+            },
+            endTransform: Cesium.Matrix4.IDENTITY,
+        });
+		
+		
+		//var tileset = viewer.scene.primitives.add(new Cesium.Cesium3DTileset({
+			//url: 'http://175.27.135.199:9003/TCL1A/tileset.json'
+			// 如果模型不需要特殊的变换，modelMatrix不用写
+		//}));
+		//viewer.flyTo(tileset);
+        // 用于记录所有模型和对应图标配置
+		var tilesetsToUpdate = [];
+
+		// 添加所有图标和模型
+		list.rows.forEach(function(value, index) {
+			// 添加图标（entity）。注意加distanceDisplayCondition，远距离显示，近距离隐藏
+			var entity = viewer.entities.add({
+				name: value.name,
+				type: 0,
+				position: Cesium.Cartesian3.fromDegrees(value.longitude, value.latitude),
+				billboard: {
+					image: '/assets/img/didian.png',
+					width: 32,
+					height: 32,
+					distanceDisplayCondition: new Cesium.DistanceDisplayCondition(1000, 2e7) // 1000米以外显示
+				}
+			});
+
+			// 添加模型（tileset），近距离时显示。初始时隐藏，避免和图标重叠
+			var tileset = new Cesium.Cesium3DTileset({
+				url: value.mx,
+				show: false // 初始不显示
+			});
+
+			// 加载tileset并添加到场景
+			viewer.scene.primitives.add(tileset);
+
+			// 记录下模型中心点用于后续距离判断（tileset需要ready后才能获取center）
+			tileset.readyPromise.then(function() {
+				tilesetsToUpdate.push({
+					tileset: tileset,
+					position: Cesium.Cartesian3.clone(tileset.boundingSphere.center)
+				});
+			});
+		});
+
+		// 每帧根据相机距离切换模型显示
+		viewer.scene.postRender.addEventListener(function() {
+			var cameraPosition = viewer.scene.camera.positionWC;
+			tilesetsToUpdate.forEach(function(item) {
+				var distance = Cesium.Cartesian3.distance(cameraPosition, item.position);
+				item.tileset.show = distance < 5000; // 近距离才显示模型
+				// 图标自动根据distanceDisplayCondition显隐，无需手动操作
+			});
+		});
+		viewer.trackedEntity = undefined;
+		// 清除可能的旧双击事件处理器，防止重复绑定（可选）
+		if (window.stationDoubleClickHandler) {
+			window.stationDoubleClickHandler.destroy();
+		}
+
+		window.stationDoubleClickHandler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+
+		// 绑定双击事件
+		stationDoubleClickHandler.setInputAction(function(click) {
+			var pickedObj = viewer.scene.pick(click.position);
+			if (
+				Cesium.defined(pickedObj) &&
+				pickedObj.id &&
+				pickedObj.id.billboard // 只对图标实体生效
+			) {
+				var entity = pickedObj.id;
+				var cartesian = entity.position.getValue(viewer.clock.currentTime);
+				var cartographic = Cesium.Cartographic.fromCartesian(cartesian);
+
+				// 目标位置，指定5000米高
+				var destination = Cesium.Cartesian3.fromRadians(
+					cartographic.longitude,
+					cartographic.latitude,
+					4000
+				);
+
+				// 垂直俯视
+				viewer.camera.flyTo({
+					destination: destination,
+					orientation: {
+						heading: 0,
+						pitch: Cesium.Math.toRadians(-90),
+						roll: 0
+					},
+					duration: 1.0 // 飞行时间，秒
+				});
+			}
+		}, Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
+
+        function updateClock() {
+            var now = new Date();
+            var year = now.getFullYear();
+            var month = String(now.getMonth() + 1).padStart(2, '0');
+            var day = String(now.getDate()).padStart(2, '0');
+            var hours = String(now.getHours()).padStart(2, '0');
+            var minutes = String(now.getMinutes()).padStart(2, '0');
+            var seconds = String(now.getSeconds()).padStart(2, '0');
+            var clockElement = document.querySelector('.clock');
+            clockElement.innerHTML = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+		
+		// 1. 添加拖拽点
+		<!-- var draggablePoint = viewer.entities.add({ -->
+			<!-- name: 'DraggablePoint', -->
+			<!-- position: Cesium.Cartesian3.fromDegrees(117.1863625, 31.7365777), -->
+			<!-- point: { -->
+				<!-- pixelSize: 12, -->
+				<!-- color: Cesium.Color.RED, -->
+				<!-- outlineColor: Cesium.Color.WHITE, -->
+				<!-- outlineWidth: 2, -->
+				<!-- disableDepthTestDistance: Number.POSITIVE_INFINITY // ← 不被深度遮挡，绝不会消失 -->
+			<!-- } -->
+		<!-- }); -->
+
+		<!-- // 2. 拖拽处理 -->
+		<!-- var handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas); -->
+		<!-- var draggingEntity = null; -->
+		<!-- var isDraggingPoint = false; -->
+
+		<!-- handler.setInputAction(function(click) { -->
+			<!-- var pickedObject = viewer.scene.pick(click.position); -->
+			<!-- if (Cesium.defined(pickedObject) && -->
+				<!-- pickedObject.id && -->
+				<!-- pickedObject.id.name === 'DraggablePoint') { -->
+					<!-- draggingEntity = pickedObject.id; -->
+					<!-- isDraggingPoint = true; -->
+					<!-- document.body.style.cursor = 'pointer'; -->
+					<!-- // 暂时禁用地图所有鼠标操作（重要！） -->
+					<!-- viewer.scene.screenSpaceCameraController.enableInputs = false; -->
+			<!-- } -->
+		<!-- }, Cesium.ScreenSpaceEventType.LEFT_DOWN); -->
+
+		<!-- handler.setInputAction(function(movement) { -->
+			<!-- if (isDraggingPoint && draggingEntity) { -->
+				<!-- var cartesian = viewer.scene.pickPosition(movement.endPosition); -->
+				<!-- if (Cesium.defined(cartesian)) { -->
+					<!-- draggingEntity.position = cartesian; -->
+				<!-- } -->
+			<!-- } -->
+		<!-- }, Cesium.ScreenSpaceEventType.MOUSE_MOVE); -->
+
+		<!-- handler.setInputAction(function() { -->
+			<!-- if (isDraggingPoint) { -->
+				<!-- draggingEntity = null; -->
+				<!-- isDraggingPoint = false; -->
+				<!-- document.body.style.cursor = 'default'; -->
+				<!-- // 恢复所有地图操作 -->
+				<!-- viewer.scene.screenSpaceCameraController.enableInputs = true; -->
+			<!-- } -->
+		<!-- }, Cesium.ScreenSpaceEventType.LEFT_UP); -->
+    </script>
+    <script>
+        $(document).ready(function () {
+            // 获取图片列表、左右切换按钮和下标指示点容器
+            var $slider = $('.slider');
+            var $ul = $slider.find('ul');
+            var $li = $ul.find('li');
+            var $prev = $slider.find('.prev');
+            var $next = $slider.find('.next');
+            var $dots = $slider.find('.dots');
+
+            // 图片数量
+            var imgCount = $li.length;
+            // 当前显示的图片索引
+            var currentIndex = 0;
+
+            // 初始化下标指示点
+            for (var i = 0; i < imgCount; i++) {
+                $dots.append('<span></span>');
+            }
+            // 激活第一个指示点
+            $dots.find('span').first().addClass('active');
+
+            // 自动轮播函数
+            function autoPlay() {
+                currentIndex++;
+                if (currentIndex >= imgCount) {
+                    currentIndex = 0;
+                }
+                showSlide(currentIndex);
+            }
+
+            // 显示指定索引的图片
+            function showSlide(index) {
+                // 移动图片列表
+                var slideWidth = $li.width();
+                $ul.animate({ left: -index * slideWidth }, 500);
+                // 更新指示点状态
+                $dots.find('span').removeClass('active');
+                $dots.find('span').eq(index).addClass('active');
+            }
+
+            // 自动轮播定时器
+            var timer = setInterval(autoPlay, 5000);
+
+            // 鼠标悬停时停止自动轮播
+            $slider.hover(function () {
+                clearInterval(timer);
+            }, function () {
+                timer = setInterval(autoPlay, 5000);
+            });
+
+            // 左切换按钮点击事件
+            $prev.click(function () {
+                currentIndex--;
+                if (currentIndex < 0) {
+                    currentIndex = imgCount - 1;
+                }
+                showSlide(currentIndex);
+            });
+
+            // 右切换按钮点击事件
+            $next.click(function () {
+                currentIndex++;
+                if (currentIndex >= imgCount) {
+                    currentIndex = 0;
+                }
+                showSlide(currentIndex);
+            });
+
+            // 下标指示点点击事件
+            $dots.find('span').click(function () {
+                currentIndex = $(this).index();
+                showSlide(currentIndex);
+            });
+
+            // 窗口大小改变时重新计算图片宽度并调整位置
+            $(window).resize(function () {
+                var slideWidth = $li.width();
+                $ul.css('left', -currentIndex * slideWidth);
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<title>关键设备更换记录表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/assets/js/html-docx.js"></script>    
+	<script src="/assets/js/jquery-3.1.1.min.js"></script>
+    <script src="/assets/js/html2pdf.bundle.min.js"></script>
+	<script type="text/javascript">
+		var require = {
+			config:  {"site":{"name":"\u5149\u4f0f\u7ba1\u7406\u5e73\u53f0","cdnurl":"","version":1762482427,"timezone":"Asia\/Shanghai","languages":{"backend":"zh-cn","frontend":"zh-cn"}},"upload":{"cdnurl":"","uploadurl":"\/fast.php\/ajax\/upload","bucket":"local","maxsize":"10mb","mimetype":"jpg,png,bmp,jpeg,gif,webp,zip,rar,xls,xlsx,wav,mp4,mp3,webm,pdf,svg","chunking":false,"chunksize":2097152,"savekey":"\/uploads\/{year}{mon}{day}\/{filemd5}{.suffix}","multipart":[],"multiple":false,"fullmode":false,"thumbstyle":"","storage":"local"},"modulename":"admin","controllername":"form","actionname":"edit","jsname":"backend\/form","moduleurl":"\/fast.php","language":"zh-cn","referer":null,"__PUBLIC__":"\/","__ROOT__":"\/","__CDN__":""}    };
+	</script>
+    <style>
+        body { font-family: sans-serif; }
+		#pdfContent { display: none; }
+        #pdfContent table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            table-layout: fixed; /* 修复边框渲染问题，确保表格布局固定 */
+            border: 1px solid black; /* 显式设置表格外边框 */
+        }
+        #pdfContent table, #pdfContent th, #pdfContent td { 
+            border: 1px solid black; /* 加强所有单元格边框，确保右边不缺失 */
+            padding: 8px; 
+            box-sizing: border-box; /* 防止padding导致边框溢出 */
+        }
+        #pdfContent th { background-color: #f2f2f2; }
+    </style>
+</head>
+<style>
+	body { font-family: sans-serif; }
+	#pdfContent { display: none; }
+	#pdfContent table { width: 100%; border-collapse: collapse; }
+	#pdfContent table, #pdfContent th, #pdfContent td { border: 1px solid black; padding: 8px; }
+	#pdfContent th { background-color: #f2f2f2; }
+	
+	.text-sm {
+		font-size: 1.2rem;
+	}
+</style>
+<body class="bg-gray-100 p-6 pt-24">
+<div class="max-w-xl mx-auto">
+  <form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+     <table class="min-w-full border-collapse border border-gray-300 text-sm mb-8">
+      <!-- 第1行：项目名称2列 -->
+      <tr class="bg-gray-200">
+        <th colspan="4" class="border border-gray-300 py-2 px-2 text-center font-bold">
+          光伏电站巡检记录表
+        </th>
+      </tr>
+
+	  <tr>
+		  <th class="border border-gray-300 py-2 px-2 text-right w-1/4">项目名称：</th>
+		  <td class="border border-gray-300 py-2 px-2" colspan="4">
+				<input id="c-station_id" data-rule="required" data-source="/index/user/station" class="form-control selectpage" name="data[station_id]" type="text" value="">
+		  </td>
+	  </tr>
+	  <input type="hidden" name="data[log_date]" value="{:date('Y-m-d')}">
+    </table>
+    <div class="max-w-xl mx-auto" id="recordsList"></div>
+    <div class="flex gap-3 justify-center mt-1 mb-2">
+		<button type="button" class="px-4 py-2 bg-green-500 text-white rounded" onclick="addRecord()">
+			添加一行
+		</button>
+		<button type="button" class="px-4 py-2 bg-red-500 text-white rounded ml-2" onclick="removeRecord()">
+			删除行
+		</button>
+    </div>
+    <div class="flex flex-col gap-2 mb-2">
+		<button type="submit" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">提交</button>
+    </div>
+	</form>
+</div>
+</div>
+
+<!-- PDF用表格 -->
+<div id="pdfContent">
+    <table>
+        <tr>
+            <th colspan="7" style="font-size:22px; height:45px; text-align:center;">关键设备更换记录</th>
+        </tr>
+        <tr>
+            <td colspan="7">项目名称：<span id="pdf_project_name"></span></td>
+        </tr>
+        <tr>
+            <th>电站名称</th>
+            <th>更换设备名称</th>
+            <th>设备编号</th>
+            <th>设备型号</th>
+            <th>进场时间</th>
+            <th>更换时间</th>
+            <th>故障情况</th>
+        </tr>
+        <tbody id="pdf-tbody"></tbody>
+    </table>
+</div>
+<script>
+const fields = [
+    { label:"电站名称", name:"power_station_name", type:"text"},
+    { label:"更换设备名称", name:"equipment_name", type:"text"},
+    { label:"设备编号", name:"equipment_number", type:"text"},
+    { label:"设备型号", name:"equipment_model", type:"text"},
+    { label:"进场时间", name:"entry_time", type:"date"},
+    { label:"更换时间", name:"replacement_time", type:"date"},
+    { label:"故障情况", name:"fault_condition", type:"text"},
+];
+let RID = 0;
+function recordTableTpl(index) {
+    return `<table class="min-w-full border-collapse border border-gray-300 text-sm mb-8" data-record="${index}">
+        <tr class="bg-gray-200">
+            <th class="border border-gray-300 py-2 px-2 text-center font-bold" colspan="2" style="font-size:1.16rem;letter-spacing:2px;text-align:center;">更换记录（${index+1}）</th>
+        </tr>
+        ${fields.map(f=>`
+            <tr>
+                <th class="border border-gray-300 py-2 px-2 text-right w-1/4">${f.label}</th>
+                <td class="border border-gray-300 py-2 px-2" colspan="4"><input class="form-control"  name="data[replacements][${index}][${f.name}]" type="${f.type||'text'}" autocomplete="off" placeholder="填写${f.label}"></td>
+            </tr>
+        `).join('')}
+    </table>`;
+}
+function addRecord() {
+    const list = document.getElementById('recordsList');
+    list.insertAdjacentHTML('beforeend', recordTableTpl(RID++));
+}
+function removeRecord() {
+    const list = document.getElementById('recordsList');
+    if (list.children.length>1) list.removeChild(list.lastElementChild);
+    else alert("至少保留一条记录！");
+}
+window.onload = () => { addRecord(); }
+
+// PDF生成
+function generatePDF() {
+    document.getElementById("pdf_project_name").innerText = document.getElementById("project_name").value;
+
+    // 导出所有记录
+    const pdfTbody = document.getElementById("pdf-tbody");
+    pdfTbody.innerHTML = "";
+    const records = document.querySelectorAll('.record-table');
+    records.forEach(table => {
+        let tds = [];
+        fields.forEach((f, idx) => {
+            let ipt = table.querySelector(`[name="${f.name}"]`);
+            tds.push(`<td>${ipt && ipt.value ? ipt.value : ''}</td>`);
+        });
+        pdfTbody.insertAdjacentHTML('beforeend', `<tr>${tds.join('')}</tr>`);
+    });
+
+    // 克隆导出
+    const clone = document.getElementById('pdfContent').cloneNode(true);
+    clone.style.display = 'block';
+    clone.style.width = '180mm';
+    clone.style.background = '#fff';
+    clone.querySelectorAll('th, td').forEach(td=>{
+        td.style.border = '1px solid black';
+        td.style.boxSizing = 'border-box';
+        td.style.padding = '8px';
+        td.style.wordBreak = 'break-all';
+    });
+    const opt = {
+        margin: [10, 10, 10, 10],
+        filename: '关键设备更换记录表.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(clone).save();
+}
+</script>
+</body>
+</html>

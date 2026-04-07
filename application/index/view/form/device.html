@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>设备巡检记录表</title>
+	<script src="https://cdn.tailwindcss.com"></script>
+    <script src="/assets/js/jquery-3.1.1.min.js"></script>
+    <script src="/assets/js/html-docx.js"></script>  
+	<script type="text/javascript">
+		var require = {
+			config:  {"site":{"name":"\u5149\u4f0f\u7ba1\u7406\u5e73\u53f0","cdnurl":"","version":1762482427,"timezone":"Asia\/Shanghai","languages":{"backend":"zh-cn","frontend":"zh-cn"}},"upload":{"cdnurl":"","uploadurl":"\/fast.php\/ajax\/upload","bucket":"local","maxsize":"10mb","mimetype":"jpg,png,bmp,jpeg,gif,webp,zip,rar,xls,xlsx,wav,mp4,mp3,webm,pdf,svg","chunking":false,"chunksize":2097152,"savekey":"\/uploads\/{year}{mon}{day}\/{filemd5}{.suffix}","multipart":[],"multiple":false,"fullmode":false,"thumbstyle":"","storage":"local"},"modulename":"admin","controllername":"form","actionname":"edit","jsname":"backend\/form","moduleurl":"\/fast.php","language":"zh-cn","referer":null,"__PUBLIC__":"\/","__ROOT__":"\/","__CDN__":""}    };
+	</script>
+    <style>
+        body { font-family: sans-serif; }
+        #pdfContent { display: none; }
+        #pdfContent table { width: 100%; border-collapse: collapse; }
+        #pdfContent table, #pdfContent th, #pdfContent td { border: 1px solid black; padding: 8px; }
+        #pdfContent th { background-color: #f2f2f2; }
+		
+		.text-sm {
+			font-size: 1.2rem;
+		}
+		.collapse{
+			visibility: unset;
+		}
+    </style>
+</head>
+<body class="bg-gray-100 p-6 pt-24">
+    <div class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
+  <form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+    <!-- 表格开始 -->
+    <table class="min-w-full border-collapse border border-gray-300 text-sm">
+
+      <!-- 第1行：标题 -->
+      <tr class="bg-gray-200">
+        <th colspan="5" class="border border-gray-300 py-2 px-2 text-center font-bold">
+          设备巡检记录表
+        </th>
+      </tr>
+
+
+      <!-- 第1行：项目名称（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-right w-1/6">项目名称：</th>
+        <td class="border border-gray-300 py-2 px-2" colspan="6">  
+			<input id="c-station_id" data-rule="required" data-source="/index/user/station" class="form-control selectpage" name="data[station_id]" type="text" value="">
+        </td>
+      </tr>
+
+      <!-- 第2行：标题行（5列） -->
+      <tr class="bg-gray-200">
+        <th class="border border-gray-300 py-2 px-2 text-center w-1/12">序号</th>
+        <th class="border border-gray-300 py-2 px-2 text-center w-3/12">检查内容</th>
+        <th class="border border-gray-300 py-2 px-2 text-center w-2/12">正常</th>
+        <th class="border border-gray-300 py-2 px-2 text-center w-2/12">非正常</th>
+        <th class="border border-gray-300 py-2 px-2 text-center w-4/12">检查情况备注</th>
+      </tr>
+
+      <!-- 第3~25行：共23行（序号1~23） -->
+      <!-- 前19行带检查内容，其余4行空白 -->
+      <!-- 第3行（序号1） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">1</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查逆变器指示灯正常
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" placeholder="正常情况" name="data[inspections][1][zcnormal]"  />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" placeholder="非正常情况" name="data[inspections][1][abnormal]"  />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" placeholder="备注" name="data[inspections][1][remark]" />
+        </td>
+      </tr>
+      <!-- 第4行（序号2） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">2</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查逆变器运行参数正常
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][2][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][2][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][2][remark]"/>
+        </td>
+      </tr>
+      <!-- 第5行（序号3） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">3</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查逆变器无故障记录
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][3][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][3][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][3][remark]" />
+        </td>
+      </tr>
+      <!-- 第6行（序号4） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">4</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查逆变器运行声音正常
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][4][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][4][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][4][remark]" />
+        </td>
+      </tr>
+      <!-- 第7行（序号5） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">5</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查逆变器散热风机运行正常
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][5][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][5][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][5][remark]" />
+        </td>
+      </tr>
+      <!-- 第8行（序号6） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">6</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查逆变器交直流电缆接头温度正常（红外线测温仪）
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][6][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][6][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][6][remark]" />
+        </td>
+      </tr>
+      <!-- 第9行（序号7） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">7</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查逆变器接地良好
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][7][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][7][abnormal]"  />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][7][remark]" />
+        </td>
+      </tr>
+      <!-- 第10行（序号8） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">8</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查逆变器编号及线缆标识是否脱落
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][8][zcnormal]"  />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][8][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][8][remark]" />
+        </td>
+      </tr>
+      <!-- 第11行（序号9） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">9</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查汇流箱内电缆接头有无松动，过热现象
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][9][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][9][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][9][remark]" />
+        </td>
+      </tr>
+      <!-- 第12行（序号10） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">10</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查汇流箱封闭情况，有无漏水
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][10][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][10][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][10][remark]" />
+        </td>
+      </tr>
+      <!-- 第13行（序号11） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">11</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查汇流箱防雷模块
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][11][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][11][abnormal]"/>
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][11][remark]" />
+        </td>
+      </tr>
+      <!-- 第14行（序号12） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">12</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查汇流箱空气开关状况
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][12][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][12][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][12][remark]" />
+        </td>
+      </tr>
+      <!-- 第15行（序号13） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">13</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查组件无破碎，无热斑，边框变形，表面无杂物等
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][13][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][13][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][13][remark]" />
+        </td>
+      </tr>
+      <!-- 第16行（序号14） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">14</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查组件表面脏污
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][14][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][14][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][14][remark]" />
+        </td>
+      </tr>
+      <!-- 第17行（序号15） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">15</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查组件支架牢固，无松动，无变形，脱漆、生锈
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][15][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][15][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][15][remark]" />
+        </td>
+      </tr>
+      <!-- 第18行（序号16） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">16</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查组件MC4接头无损伤，接触良好
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][16][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][16][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][16][remark]" />
+        </td>
+      </tr>
+      <!-- 第19行（序号17） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">17</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查避雷器清洁无员、无放电现场、基础无裂缝等
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][17][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][17][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][17][remark]" />
+        </td>
+      </tr>
+      <!-- 第20行（序号18） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">18</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查避雷器引线完好，接触牢靠、线夹无裂纹
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][18][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][18][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][18][remark]" />
+        </td>
+      </tr>
+      <!-- 第21行（序号19） -->
+      <tr>
+        <td class="border border-gray-300 py-2 px-2 text-center">19</td>
+        <td class="border border-gray-300 py-2 px-2">
+          检查接地良好，无锈蚀
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][19][zcnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][19][abnormal]" />
+        </td>
+        <td class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-full" name="data[inspections][19][remark]" />
+        </td>
+      </tr>
+      <!-- 第26行：包含检查结论及意见、检查负责人签名、日期（1列） -->
+      <tr>
+        <td colspan="5" class="border border-gray-300 py-2 px-2">
+          <div class="mb-2">
+            <label class="font-semibold">检查结论及意见：</label>
+            <input type="text" class="border p-1 w-full mt-1" placeholder="填写检查结论及意见" name="data[conclusion]" />
+          </div>
+          <div class="mb-2">
+            <label class="font-semibold">检查负责人签名：</label>
+            <input type="text" class="border p-1 w-full mt-1" placeholder="填写负责人签名" name="data[inspector_signature]" />
+          </div>
+          <div>
+            <label class="font-semibold">日期：</label>
+            <input type="date" class="border p-1 mt-1" name="data[log_date]" />
+          </div>
+        </td>
+      </tr>
+    </table>
+    <!-- 表格结束 -->
+
+    <div class="mt-4">
+		<button type="submit" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">提交</button>
+    </div>
+  </form>
+</div>
+<script>
+    window.parent.postMessage({ action: "ready" }, "*"); 
+
+    window.console = new Proxy(console, {
+      get(target, prop) {
+        if (['log', 'warn', 'error'].includes(prop)) {
+          return new Proxy(target[prop], {
+            apply(fn, thisArg, args) {
+              fn.apply(thisArg, args);
+              window.parent.postMessage({ 
+                action: 'console', 
+                type: prop, 
+                args: args.map((arg) => {
+                  try {
+                    return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+                  } catch (e) {
+                    return arg;
+                  }
+                }) 
+              }, '*');
+            }
+          });
+        }
+        return target[prop];
+      }
+    });
+  </script>
+</body>
+</html>    

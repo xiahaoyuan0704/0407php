@@ -1,0 +1,84 @@
+<style>
+.station-card {background:#fff; border-radius:11px; box-shadow:0 1px 9px #e3e8f0; margin-bottom:15px; padding:13px 15px 11px 15px;}
+.station-card .row1{font-size:16px; font-weight:600; display: flex; align-items:center; justify-content: space-between;}
+.station-card .row1-tags{font-size:13px;}
+.station-card .row2 {margin-top: 5px;}
+.station-card .row3 {margin-top: 2px;}
+.station-card .row4 {margin-top: 2px;}
+.station-card .station-btn{margin-top:7px;}
+@media (max-width:600px){.station-card{padding:10px 6px 9px 7px;}}
+@media (max-width: 767px) {
+    main.content {
+        position: inherit;
+        padding: 15px;
+    }
+}
+</style>
+{foreach $list as $item}
+<div class="station-card" data-id="{$item.id}">
+  <!-- 1站名/状态/天气 -->
+  <div class="row1">
+    <span>{$item.name}</span>
+    <span class="row1-tags">
+      <span style="margin-left:10px; font-size:12px; color:#607d8b;">{$item.weather}</span>
+      <span class="label label-{$item.status_class}" style="vertical-align:middle;">{$item.status_t}</span>
+    </span>
+  </div>
+  <!-- 2 日发电量/收益 -->
+  <div class="row2">
+    <span><b>日发电量：</b>{$item.dangri}</span>
+    <span style="margin-left:22px;"><b>当日收益：</b>{$item.price}</span>
+  </div>
+  <!-- 3 实时功率 -->
+  <div class="row3">
+    <b>发电功率：</b>{$item.power}
+  </div>
+  <!-- 4 累计发电 -->
+  <div class="row4">
+    <b>累计发电量：</b>{$item.leiji}
+  </div>
+  <div class="station-btn">
+    <button class="btn btn-xs btn-primary btn-equ-list" data-id="{$item.id}">查看设备</button>
+  </div>
+</div>
+{/foreach}
+<div class="text-center">{:$list->render('user@page/simple')}</div>
+
+<!-- 弹窗 -->
+<div class="modal fade" tabindex="-1" role="dialog" id="devicePopModal">
+  <div class="modal-dialog" style="max-width:480px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">逆变器设备发电详情</span>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body" id="devicePopBody">
+        <div class="text-center text-muted" style="padding:30px;">加载中…</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/assets/js/jquery-3.1.1.min.js"></script>
+<script>
+$(function(){
+  // 查看设备
+  $('.btn-equ-list').click(function(){
+      var sid = $(this).data('id');
+      $('#devicePopBody').html('<div class="text-center text-muted" style="padding:30px;">加载中…</div>');
+      $('#devicePopModal').modal('show');
+      $.get('{:url("user/devicePowerList")}', {station_id:sid}, function(res){
+          if(res.code==1 && res.rows && res.rows.length){
+              var html = '<table class="table table-bordered table-striped" style="margin-bottom:0;"><thead>'
+                +'<tr><th>设备名称</th><th>当日发电</th><th>发电功率</th><th>累计发电</th></tr></thead><tbody>';
+              res.rows.forEach(function(r){
+                  html += '<tr><td>'+r.device_name+'</td><td>'+r.dangri+'</td><td>'+r.power+'</td><td>'+r.leiji+'</td></tr>';
+              });
+              html += '</tbody></table>';
+              $('#devicePopBody').html(html);
+          }else{
+              $('#devicePopBody').html('<div class="text-danger" style="padding:25px;">没有逆变器设备或无数据！</div>');
+          }
+      });
+  });
+});
+</script>

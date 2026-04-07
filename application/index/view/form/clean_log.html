@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>组件清洗记录表（修改后）</title>
+	<script src="https://cdn.tailwindcss.com"></script>
+    <script src="/assets/js/jquery-3.1.1.min.js"></script>
+    <script src="/assets/js/html-docx.js"></script>  
+	<script type="text/javascript">
+		var require = {
+			config:  {"site":{"name":"\u5149\u4f0f\u7ba1\u7406\u5e73\u53f0","cdnurl":"","version":1762482427,"timezone":"Asia\/Shanghai","languages":{"backend":"zh-cn","frontend":"zh-cn"}},"upload":{"cdnurl":"","uploadurl":"\/fast.php\/ajax\/upload","bucket":"local","maxsize":"10mb","mimetype":"jpg,png,bmp,jpeg,gif,webp,zip,rar,xls,xlsx,wav,mp4,mp3,webm,pdf,svg","chunking":false,"chunksize":2097152,"savekey":"\/uploads\/{year}{mon}{day}\/{filemd5}{.suffix}","multipart":[],"multiple":false,"fullmode":false,"thumbstyle":"","storage":"local"},"modulename":"admin","controllername":"form","actionname":"edit","jsname":"backend\/form","moduleurl":"\/fast.php","language":"zh-cn","referer":null,"__PUBLIC__":"\/","__ROOT__":"\/","__CDN__":""}    };
+	</script>
+    <style>
+        body { font-family: sans-serif; }
+        #pdfContent { display: none; }
+        #pdfContent table { width: 100%; border-collapse: collapse; }
+        #pdfContent table, #pdfContent th, #pdfContent td { border: 1px solid black; padding: 8px; }
+        #pdfContent th { background-color: #f2f2f2; }
+		
+		.text-sm {
+			font-size: 1.2rem;
+		}
+		.collapse{
+			visibility: unset;
+		}
+    </style>
+</head>
+<body class="bg-gray-100 p-6 pt-24">
+    <div class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
+  <form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+    <table class="min-w-full border-collapse border border-gray-300 text-sm">
+
+      <!-- 第1行：标题 -->
+      <tr class="bg-gray-200">
+        <th colspan="4" class="border border-gray-300 py-2 px-2 text-center font-bold">
+          组件清洗记录表
+        </th>
+      </tr>
+
+
+      <!-- 第1行：项目名称，后面3列合并为1列 -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center w-1/6">项目名称：</th>
+        <!-- 合并后面3列 -->
+        <td class="border border-gray-300 py-2 px-2" colspan="3">
+			<input id="c-station_id" data-rule="required" data-source="/index/user/station" class="form-control selectpage" name="data[station_id]" type="text" value="">
+        </td>
+      </tr>
+
+      <!-- 第2行：日期、天气（4列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">日  期</th>
+        <td class="border border-gray-300 py-2 px-2 text-center">
+          <!-- 点击选择日期 -->
+          <input type="date" class="border p-1 w-full" name="data[log_date]"/>
+        </td>
+        <th class="border border-gray-300 py-2 px-2 text-center">天  气</th>
+        <td class="border border-gray-300 py-2 px-2 text-center">
+          <!-- 天气点击选择，下拉菜单示例 -->
+          <select class="border p-1 w-full" name="data[weather]">
+            <option value="">请选择天气</option>
+            <option value="晴">晴</option>
+            <option value="多云">多云</option>
+            <option value="阴">阴</option>
+            <option value="小雨">小雨</option>
+            <option value="大雨">大雨</option>
+            <option value="雪">雪</option>
+          </select>
+        </td>
+      </tr>
+
+      <!-- 第3行：运维人员（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">运维人员：</th>
+        <td colspan="6" class="border border-gray-300 py-2 px-2">
+          <input type="text" class="border p-1 w-1/2" placeholder="填写运维人员" name="data[duty_staff_1]"/>
+        </td>
+      </tr>
+
+      <!-- 第4行：工作内容（照片）1列，居中 -->
+      <tr>
+        <td colspan="4" class="border border-gray-300 py-2 px-2 text-center font-bold">
+          工作内容（照片）
+        </td>
+      </tr>
+
+      <!-- 第5行：清洗前（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">清洗前</th>
+        <td colspan="3" class="border border-gray-300 py-2 px-2">
+          <div class="flex flex-col items-center gap-2">
+            <!-- 照片预览居中 -->
+            <img
+              id="beforePreview"
+              alt="清洗前照片预览"
+              class="w-24 h-24 hidden border border-gray-200"
+            />
+            <!-- 文件选择按键放到底部 -->
+            
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-8">
+                    <div class="input-group">
+                        <input id="c-img1" data-rule="" class="form-control" size="50" name="data[img1]" type="text" value="">
+                        <div class="input-group-addon no-border no-padding">
+                            <span><button type="button" id="faupload-img1" class="btn btn-danger faupload" data-input-id="c-img1" data-mimetype="image/gif,image/jpeg,image/png,image/jpg,image/bmp" data-multiple="false" data-preview-id="p-img1"><i class="fa fa-upload"></i> {:__('Upload')}</button></span>
+                            <span><button type="button" id="fachoose-img1" class="btn btn-primary fachoose" data-input-id="c-img1" data-mimetype="image/*" data-multiple="false"><i class="fa fa-list"></i> {:__('Choose')}</button></span>
+                        </div>
+                        <span class="msg-box n-right" for="c-img1"></span>
+                    </div>
+                    <ul class="row list-inline faupload-preview" id="p-img1"></ul>
+                </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- 第6行：清洗中（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">清洗中</th>
+        <td colspan="3" class="border border-gray-300 py-2 px-2">
+          <div class="flex flex-col items-center gap-2">
+            <img
+              id="duringPreview"
+              alt="清洗中照片预览"
+              class="w-24 h-24 hidden border border-gray-200"
+            />
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-8">
+                    <div class="input-group">
+                        <input id="c-img2" data-rule="" class="form-control" size="50" name="data[img2]" type="text" value="">
+                        <div class="input-group-addon no-border no-padding">
+                            <span><button type="button" id="faupload-img2" class="btn btn-danger faupload" data-input-id="c-img2" data-mimetype="image/gif,image/jpeg,image/png,image/jpg,image/bmp" data-multiple="false" data-preview-id="p-img2"><i class="fa fa-upload"></i> {:__('Upload')}</button></span>
+                            <span><button type="button" id="fachoose-img2" class="btn btn-primary fachoose" data-input-id="c-img2" data-mimetype="image/*" data-multiple="false"><i class="fa fa-list"></i> {:__('Choose')}</button></span>
+                        </div>
+                        <span class="msg-box n-right" for="c-img2"></span>
+                    </div>
+                    <ul class="row list-inline faupload-preview" id="p-img2"></ul>
+                </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- 第7行：清洗后（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">清洗后</th>
+        <td colspan="3" class="border border-gray-300 py-2 px-2">
+          <div class="flex flex-col items-center gap-2">
+            <img
+              id="afterPreview"
+              alt="清洗后照片预览"
+              class="w-24 h-24 hidden border border-gray-200"
+            />
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-8">
+                    <div class="input-group">
+                        <input id="c-img3" data-rule="" class="form-control" size="50" name="data[img3]" type="text" value="">
+                        <div class="input-group-addon no-border no-padding">
+                            <span><button type="button" id="faupload-img3" class="btn btn-danger faupload" data-input-id="c-img3" data-mimetype="image/gif,image/jpeg,image/png,image/jpg,image/bmp" data-multiple="false" data-preview-id="p-img3"><i class="fa fa-upload"></i> {:__('Upload')}</button></span>
+                            <span><button type="button" id="fachoose-img3" class="btn btn-primary fachoose" data-input-id="c-img3" data-mimetype="image/*" data-multiple="false"><i class="fa fa-list"></i> {:__('Choose')}</button></span>
+                        </div>
+                        <span class="msg-box n-right" for="c-img3"></span>
+                    </div>
+                    <ul class="row list-inline faupload-preview" id="p-img3"></ul>
+                </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- 第8行：工作量确认（2列） -->
+      <tr>
+        <th class="border border-gray-300 py-2 px-2 text-center">工作量确认</th>
+        <td colspan="3" class="border border-gray-300 py-2 px-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="font-semibold">负责人：</label>
+              <input type="text" class="border p-1 w-full mt-1" placeholder="负责人" name="data[duty_staff_2]"/>
+            </div>
+            <div>
+              <label class="font-semibold">日期：</label>
+          <input type="date" class="border p-1 w-full" name="data[log_date1]"/>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="mt-4">
+		<button type="submit" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">提交</button>
+    </div>
+  </form>
+    </div>
+<script>
+window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>

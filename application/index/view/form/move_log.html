@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光伏电站运维日志表单</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/assets/js/jquery-3.1.1.min.js"></script>
+    <script src="/assets/js/html-docx.js"></script>  
+	<script type="text/javascript">
+		var require = {
+			config:  {"site":{"name":"\u5149\u4f0f\u7ba1\u7406\u5e73\u53f0","cdnurl":"","version":1762482427,"timezone":"Asia\/Shanghai","languages":{"backend":"zh-cn","frontend":"zh-cn"}},"upload":{"cdnurl":"","uploadurl":"\/fast.php\/ajax\/upload","bucket":"local","maxsize":"10mb","mimetype":"jpg,png,bmp,jpeg,gif,webp,zip,rar,xls,xlsx,wav,mp4,mp3,webm,pdf,svg","chunking":false,"chunksize":2097152,"savekey":"\/uploads\/{year}{mon}{day}\/{filemd5}{.suffix}","multipart":[],"multiple":false,"fullmode":false,"thumbstyle":"","storage":"local"},"modulename":"admin","controllername":"form","actionname":"edit","jsname":"backend\/form","moduleurl":"\/fast.php","language":"zh-cn","referer":null,"__PUBLIC__":"\/","__ROOT__":"\/","__CDN__":""}    };
+	</script>
+    <style>
+        body { font-family: sans-serif; }
+        #pdfContent { display: none; }
+        #pdfContent table { width: 100%; border-collapse: collapse; }
+        #pdfContent table, #pdfContent th, #pdfContent td { border: 1px solid black; padding: 8px; }
+        #pdfContent th { background-color: #f2f2f2; }
+		
+		.text-sm {
+			font-size: 1.2rem;
+		}
+		.collapse{
+			visibility: unset;
+		}
+    </style>
+</head>
+<body class="bg-gray-100 p-6 pt-24">
+    <div class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
+        <h1 class="text-2xl font-bold mb-6 text-center">光伏电站运维日志</h1>
+		<form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+            <div>
+                <label for="personnel" class="block text-sm font-medium text-gray-700">选择站点</label>
+                <input id="c-station_id" data-rule="required" data-source="/index/user/station" class="form-control selectpage" name="data[station_id]" type="text">
+            </div>
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <label for="date" class="block text-sm font-medium text-gray-700">日期</label>
+                    <input type="date" name="data[log_date]"id="date" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                </div>
+                <div>
+                    <label for="weekday" class="block text-sm font-medium text-gray-700">星期</label>
+                    <select id="weekday" name="data[log_weekday]" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                        <option value="">选择星期</option>
+                        <option value="星期一">星期一</option>
+                        <option value="星期二">星期二</option>
+                        <option value="星期三">星期三</option>
+                        <option value="星期四">星期四</option>
+                        <option value="星期五">星期五</option>
+                        <option value="星期六">星期六</option>
+                        <option value="星期日">星期日</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="weather" class="block text-sm font-medium text-gray-700">天气</label>
+                    <select id="weather" name="data[weather]" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                        <option value="">选择天气</option>
+                        <option value="晴">晴</option>
+                        <option value="多云">多云</option>
+                        <option value="阴">阴</option>
+                        <option value="雨">雨</option>
+                        <option value="雪">雪</option>
+                        <option value="雾">雾</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label for="personnel" class="block text-sm font-medium text-gray-700">值班人员</label>
+                <input name="data[duty_staff_1]" type="text" id="personnel" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+            </div>
+            <div>
+                <label for="operation" class="block text-sm font-medium text-gray-700">电站运行情况</label>
+                <textarea name="data[power_station_status]" id="operation" class="mt-1 block w-full border border-gray-300 rounded-md p-2" rows="4"></textarea>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">事件记录</label>
+                <div class="grid grid-cols-2 gap-4 font-bold">
+                    <div>时间</div>
+                    <div>事件记录</div>
+                </div>
+                <div id="events" class="space-y-2">
+                    <!-- 固定6行事件记录 -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="time" name="data[time_event_records][0][time]" class="border border-gray-300 rounded-md p-2">
+                        <input type="text" name="data[time_event_records][0][event]" class="border border-gray-300 rounded-md p-2" placeholder="事件记录">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="time" name="data[time_event_records][1][time]" class="border border-gray-300 rounded-md p-2">
+                        <input type="text" name="data[time_event_records][1][event]" class="border border-gray-300 rounded-md p-2" placeholder="事件记录">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="time" name="data[time_event_records][2][time]" class="border border-gray-300 rounded-md p-2">
+                        <input type="text" name="data[time_event_records][2][event]" class="border border-gray-300 rounded-md p-2" placeholder="事件记录">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="time" name="data[time_event_records][3][time]" class="border border-gray-300 rounded-md p-2">
+                        <input type="text" name="data[time_event_records][3][event]" class="border border-gray-300 rounded-md p-2" placeholder="事件记录">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="time" name="data[time_event_records][4][time]" class="border border-gray-300 rounded-md p-2">
+                        <input type="text" name="data[time_event_records][4][event]" class="border border-gray-300 rounded-md p-2" placeholder="事件记录">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="time" name="data[time_event_records][5][time]" class="border border-gray-300 rounded-md p-2">
+                        <input type="text" name="data[time_event_records][5][event]" class="border border-gray-300 rounded-md p-2" placeholder="事件记录">
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label for="supervisor" class="block text-sm font-medium text-gray-700">值班负责人</label>
+                <input name="data[duty_staff_2]" type="text" id="supervisor" class="mt-1 block w-full border border-gray-300 rounded-md p-2">
+            </div>
+            <button type="submit" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">提交</button>
+        </form>
+    </div>
+
+    <!-- 隐藏的PDF内容div，用于生成表格结构 -->
+    <div id="pdfContent">
+        <table>
+            <tr>
+                <th colspan="3" style="text-align: center; font-size: 16px;">光伏电站运维日志</th> <!-- 第1行 -->
+            </tr>
+            <tr>
+                <td>日期: <span id="pdf-date"></span></td>
+                <td>星期: <span id="pdf-weekday"></span></td>
+                <td>天气: <span id="pdf-weather"></span></td> <!-- 第2行 -->
+            </tr>
+            <tr>
+                <td colspan="3">值班人员: <span id="pdf-personnel"></span></td> <!-- 第3行 -->
+            </tr>
+            <tr>
+                <td colspan="3">电站运行情况: <br><span id="pdf-operation"></span></td> <!-- 第4行 -->
+            </tr>
+            <tr>
+                <th>时间</th>
+                <th colspan="2">事件记录</th> <!-- 第5行 -->
+            </tr>
+            <!-- 第6-11行：事件记录 -->
+            <tr>
+                <td id="pdf-time-0"></td>
+                <td colspan="2" id="pdf-record-0"></td>
+            </tr>
+            <tr>
+                <td id="pdf-time-1"></td>
+                <td colspan="2" id="pdf-record-1"></td>
+            </tr>
+            <tr>
+                <td id="pdf-time-2"></td>
+                <td colspan="2" id="pdf-record-2"></td>
+            </tr>
+            <tr>
+                <td id="pdf-time-3"></td>
+                <td colspan="2" id="pdf-record-3"></td>
+            </tr>
+            <tr>
+                <td id="pdf-time-4"></td>
+                <td colspan="2" id="pdf-record-4"></td>
+            </tr>
+            <tr>
+                <td id="pdf-time-5"></td>
+                <td colspan="2" id="pdf-record-5"></td>
+            </tr>
+            <tr>
+                <td colspan="3">值班负责人: <span id="pdf-supervisor"></span></td> <!-- 第12行 -->
+            </tr>
+        </table>
+    </div>
+
+    <script>
+        function generatePDF() {
+            // 填充PDF内容
+            document.getElementById('pdf-date').innerText = document.getElementById('date').value;
+            document.getElementById('pdf-weekday').innerText = document.getElementById('weekday').value;
+            document.getElementById('pdf-weather').innerText = document.getElementById('weather').value;
+            document.getElementById('pdf-personnel').innerText = document.getElementById('personnel').value;
+            document.getElementById('pdf-operation').innerText = document.getElementById('operation').value.replace(/\n/g, '\n'); // 保留换行
+            document.getElementById('pdf-supervisor').innerText = document.getElementById('supervisor').value;
+
+            const events = document.querySelectorAll('#events > div');
+            events.forEach((event, index) => {
+                const time = event.querySelector('input[type="time"]').value;
+                const record = event.querySelector('input[type="text"]').value;
+                document.getElementById(`pdf-time-${index}`).innerText = time;
+                document.getElementById(`pdf-record-${index}`).innerText = record;
+            });
+
+            // 克隆元素以避免修改原始隐藏div
+            const element = document.getElementById('pdfContent');
+            const clone = element.cloneNode(true);
+            clone.style.display = 'block'; // 使克隆可见以便渲染
+
+            // 生成PDF
+            const opt = {
+                margin:       0.5,
+                filename:     'pv-station-log.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(clone).save();
+        }
+    </script>
+</body>
+</html>

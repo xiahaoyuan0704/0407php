@@ -1,0 +1,152 @@
+<!-- 引入必要的CSS：可根据你框架已用样式调整 -->  
+<style>  
+.v-accordion {margin:10px 0;}  
+.v-acc-item {background:#fff; border-radius:10px; margin-bottom:13px; box-shadow:0 1px 8px #dde4f3;}  
+.v-acc-header {padding:13px 15px; font-size:17px; font-weight:600; display:flex; align-items:center; justify-content:space-between; cursor:pointer;}  
+.v-acc-arrow {font-size:18px; color:#8ea0b6; transition:transform .2s;}  
+.v-acc-item.active .v-acc-arrow {transform:rotate(90deg);}  
+.v-acc-body {display:none; border-top:1px solid #f0f3f9; padding:0 0 7px 0;}  
+.v-acc-item.active .v-acc-body {display:block;}  
+.v-ch-list {padding:8px 13px;}  
+.v-ch-item {background:#f8fafc; border-radius:7px; padding:11px; margin-bottom:8px; font-size:16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}  
+.v-ch-item:last-child{margin-bottom:0;}  
+.v-ch-item .ch-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex: 1 1 auto;}  
+.v-ch-item .ch-status{margin-left:15px;font-size:13px;color:#1ecb71;}  
+.v-ch-item.offline .ch-status{color:#d9534f;}  
+
+#videoPopupModal .modal-content{border-radius:14px;}  
+#videoPopupModal .close{font-size:30px;opacity:1;position:absolute;right:18px;top:12px;}  
+@media (max-width:600px){  
+    .v-acc-header{font-size:15px;padding:12px 10px;}  
+    .v-ch-item{padding:10px;}  
+}
+@media (max-width: 767px) {
+    main.content {
+        position: inherit;
+        padding: 15px;
+    }
+}
+</style>  
+
+<!-- 1. 折叠面板区域 -->  
+<div class="v-accordion" id="videoAccordionList"></div>  
+
+<!-- 2. 视频弹窗 -->  
+<div class="modal fade" id="videoPopupModal" tabindex="-1" role="dialog">  
+  <div class="modal-dialog" style="margin-top:12vw;max-width:500px;">  
+    <div class="modal-content">  
+      <div class="modal-header" style="border:0;">  
+        <b class="modal-title" id="videoModalTitle"></b>  
+        <button type="button" class="close" data-dismiss="modal" aria-label="关闭">&times;</button>  
+      </div>  
+      <div class="modal-body" id="videoModalBody" style="padding:0 0 12px 0;">  
+        <!-- 视频iframe插入这里 -->  
+      </div>  
+    </div>  
+  </div>  
+</div>  
+
+<script src="/assets/js/jquery-3.1.1.min.js"></script>
+<script>  
+// 萤石云iframe播流拼接规则，需要你的Config.access_token  
+function getYsVideoUrl(device_serial, channelNo, access_token){  
+    return `https://open.ys7.com/ezopen/h5/iframe?url=ezopen://open.ys7.com/${device_serial}/${channelNo}.live&autoplay=1&accessToken=${access_token}`;  
+}  
+
+$(function(){  
+    // 假定你的接口为 /ajax/video_list，返回格式如 rows:[...]  
+    $.getJSON('{:url("ajax/video_list")}',function(res){  
+        if(!(res && res.rows && res.rows.length)){  
+            $('#videoAccordionList').html('<div class="text-center text-muted" style="padding:30px;">暂无监控数据</div>');  
+            return;  
+        }  
+        // 先筛分站点（pid=99），再分配各通道  
+        var sites = [], channels = {};  
+        res.rows.forEach(function(item){  
+            if(item.pid == 99){  
+                sites.push(item);  
+                channels[item.id] = [];  
+            }else if(typeof channels[item.pid] !=='undefined'){  
+                channels[item.pid].push(item);  
+            }  
+        });  
+
+        // 生成Accordion  
+        var html = '';  
+        sites.forEach(function(site, idx){  
+            var open = idx==0?'':'';  
+            html += `<div class="v-acc-item ${open}" data-siteid="${site.id}">  
+                <div class="v-acc-header">  
+                    <span>${site.channelName||'-'}</span>  
+                    <span class="v-acc-arrow fa fa-angle-right"></span>  
+                </div>  
+                <div class="v-acc-body">  
+                  <div class="v-ch-list">`;  
+
+            if(channels[site.id] && channels[site.id].length){  
+                channels[site.id].forEach(function(ch){  
+                    var statusTxt = ch.status==1?'<span class="ch-status">在线</span>':'<span class="ch-status offline">离线</span>';  
+                    var disabled = ch.status==1?'':'disabled style="color:#bbb;cursor:not-allowed"';  
+                    html += `<div class="v-ch-item${ch.status!=1?' offline':''}" data-device="${ch.device_serial}" data-channel="${ch.channelNo}" data-chname="${ch.channelName}" ${disabled}>  
+                      <span class="ch-name">${ch.channelName || '通道'+(ch.channelNo||'')}</span>  
+                      ${statusTxt}  
+                    </div>`;  
+                });  
+            }else{  
+                html += `<div class="text-center text-muted" style="padding:20px 0;font-size:14px;">暂无通道</div>`;  
+            }  
+
+            html += `</div></div></div>`;  
+        });  
+        $('#videoAccordionList').html(html);  
+
+        // 首个面板展开  
+        //$('.v-acc-item.active .v-acc-body').show();  
+    });  
+
+    $(document).on('click', '.v-acc-header', function(){
+		let $item = $(this).closest('.v-acc-item');
+		if ($item.hasClass('active')) {
+			// 如果已展开就收起
+			$item.removeClass('active').find('.v-acc-body').slideUp(120);
+		} else {
+			// 先收起所有
+			$('.v-acc-item.active').removeClass('active').find('.v-acc-body').slideUp(120);
+			// 展开当前
+			$item.addClass('active').find('.v-acc-body').slideDown(120);
+		}
+	});  
+
+    // 点击通道弹视频
+	$(document).on('click', '.v-ch-item', function(){  
+		if($(this).hasClass('offline') || $(this).attr('disabled')) return;  
+		let device_serial = $(this).data('device');  
+		let channelNo = $(this).data('channel');  
+		let channelName = $(this).data('chname');  
+		let access_token = '{$accessToken}';
+		if(!device_serial || !channelNo || !access_token){  
+			alert('参数缺失，无法播放！');  
+			return;  
+		}  
+		let url = getYsVideoUrl(device_serial, channelNo, access_token);
+
+		// 清理旧iframe  
+		$('#videoModalBody').html('');
+		$('#videoModalTitle').text(channelName || '');
+
+		// 先插入iframe（**无src**），等弹窗打开后再赋src
+		let ifr = $('<iframe allowfullscreen frameborder="0" style="width:100%;height:56.25vw;max-height:80vh;border-radius:8px;"></iframe>');
+		$('#videoModalBody').append(ifr);
+		$('#videoPopupModal').modal('show');
+
+		$('#videoPopupModal').one('shown.bs.modal', function() {
+			ifr.attr('src', url);
+		});
+	});
+
+    // 关闭弹窗时销毁iframe释放资源  
+    $('#videoPopupModal').on('hidden.bs.modal', function(){  
+        $('#videoModalBody').html('');  
+    });  
+});  
+</script>  

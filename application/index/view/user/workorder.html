@@ -1,0 +1,92 @@
+<style>
+.wk-types-btn-grid {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+.wk-type-btn-item {
+    flex: 0 0 48%;
+    margin: 1%;
+    box-sizing: border-box;
+}
+.wk-type-btn-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fafbfc;
+    border-radius: 12px;
+    border: 1.5px solid #e7e9f0;
+    color: #333;
+    font-size: 17px;
+    padding: 30px 0 24px 0;
+    min-height: 80px;
+    text-decoration: none;
+    transition: box-shadow .15s;
+}
+.wk-type-btn-link:hover, .wk-type-btn-link:active {
+    background: #eef6ff;
+    color: #1662cc;
+    box-shadow: 0 2px 8px #eaf7ff;
+}
+.wk-type-btn-icon {
+    font-size: 27px;
+    margin-bottom: 7px;
+    color: #666ea5;
+}
+@media(max-width:600px){
+    .wk-type-btn-link{font-size:14px;padding:20px 0 14px;}
+    .wk-type-btn-icon{font-size:22px;}
+}
+</style>
+
+<div>
+    <div style="font-weight:600;font-size:18px;text-align:center;padding-top:15px;">请选择工单类型</div>
+    <div class="wk-types-btn-grid">
+        <!-- 手动写七个按钮（每行两个，最后一个单独一行居中） -->
+
+        <div class="wk-type-btn-item">
+            <a href="{:url('user/workorderlist')}?ids=1" class="wk-type-btn-link">
+                <span class="wk-type-btn-icon fa fa-file-text-o"></span>
+                光伏电站运维日志
+            </a>
+        </div>
+        <div class="wk-type-btn-item">
+            <a href="{:url('user/workorderlist')}?ids=2" class="wk-type-btn-link">
+                <span class="wk-type-btn-icon fa fa-file-text-o"></span>
+                光伏电站巡检记录表
+            </a>
+        </div>
+        <div class="wk-type-btn-item">
+            <a href="{:url('user/workorderlist')}?ids=3" class="wk-type-btn-link">
+                <span class="wk-type-btn-icon fa fa-file-text-o"></span>
+                事故处理记录单
+            </a>
+        </div>
+        <div class="wk-type-btn-item">
+            <a href="{:url('user/workorderlist')}?ids=4" class="wk-type-btn-link">
+                <span class="wk-type-btn-icon fa fa-file-text-o"></span>
+                关键设备更换记录表
+            </a>
+        </div>
+        <div class="wk-type-btn-item">
+            <a href="{:url('user/workorderlist')}?ids=5" class="wk-type-btn-link">
+                <span class="wk-type-btn-icon fa fa-file-text-o"></span>
+                设备巡检记录表
+            </a>
+        </div>
+        <div class="wk-type-btn-item">
+            <a href="{:url('user/workorderlist')}?ids=6" class="wk-type-btn-link">
+                <span class="wk-type-btn-icon fa fa-file-text-o"></span>
+                设备巡检记录表（变压器）
+            </a>
+        </div>
+        <!-- 第七个独占一行居中显示 -->
+        <div class="wk-type-btn-item">
+            <a href="{:url('user/workorderlist')}?ids=7" class="wk-type-btn-link">
+                <span class="wk-type-btn-icon fa fa-file-text-o"></span>
+                组件清洗记录表
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>光伏电站运维与巡检表单</title>
+    <!-- Tailwind CSS（开发环境使用） -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .p-4,
+        .mb-8 {
+            text-align: center;
+        }
+	.text-sm {
+		font-size: 1.2rem;
+	}
+    </style>
+    <script>
+        // 根据日期自动计算星期
+        function fillWeekday(dateId, weekdayId) {
+            const dateInput = document.getElementById(dateId);
+            const weekdayField = document.getElementById(weekdayId);
+            const val = dateInput.value;
+            if (!val) {
+                weekdayField.value = "";
+                return;
+            }
+            const d = new Date(val);
+            const dayOfWeek = d.getDay();  // 0 - 6, 0 是星期日
+            const map = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+            weekdayField.value = map[dayOfWeek];
+        }
+        var num = 1;
+        // 动态添加 时间/事件记录 行
+        function addTimeEventRow() {
+            const tbody = document.getElementById("timeEventTbody");
+            const newRow = document.createElement("tr");
+            newRow.innerHTML = `
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <input type="time" class="border p-1 w-full" name="data[time_event_records][`+num+`][time]" />
+                </td>
+                <td colspan="3" class="border border-gray-300 py-2 px-2">
+                    <input type="text" placeholder="事件内容" class="border p-1 w-full" name="data[time_event_records][`+num+`][event]" />
+                </td>
+            `;
+            num++;
+            tbody.appendChild(newRow);
+        }
+
+        // 删除最后一行 时间/事件记录
+        function removeTimeEventRow() {
+            const tbody = document.getElementById("timeEventTbody");
+            num--;
+            // 保证至少保留一行
+            if (tbody.rows.length > 1) {
+                tbody.deleteRow(-1);
+            } else {
+                alert("至少保留一行记录！");
+            }
+        }
+    </script>
+</head>
+<body class="p-4">
+
+    <!-- 表1：光伏电站运维日志 -->
+    <form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+        <table class="min-w-full border-collapse border border-gray-300 text-sm">
+            <!-- 第1行：标题 -->
+            <tr class="bg-gray-200">
+                <th colspan="4" class="border border-gray-300 py-2 px-2 text-center font-bold">
+                    光伏电站运维日志
+                </th>
+            </tr>
+
+            <!-- 第1行：项目名称（2列） -->
+            <tr>
+                <th class="border border-gray-300 py-2 px-2 text-center w-1/6">项目名称：</th>
+                <td class="border border-gray-300 py-2 px-2" colspan="6">
+                    <input id="c-station_id" data-rule="required" data-source="station/index" class="form-control selectpage" name="data[station_id]" type="text" value="">
+                </td>
+            </tr>
+
+            <!-- 第2行：日期、星期、天气 -->
+            <tr>
+                <th class="border border-gray-300 py-2 px-2 text-center">日  期</th>
+                <th class="border border-gray-300 py-2 px-2 text-center">星  期</th>
+                <th class="border border-gray-300 py-2 px-2 text-center">天  气</th>
+            </tr>
+            <tr>
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <input type="date"
+                           id="logDate"
+                           class="border p-1 w-full"
+                           onchange="fillWeekday('logDate','logWeekday')"
+                           name="data[log_date]" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <input type="text"
+                           id="logWeekday"
+                           placeholder="星期几"
+                           class="border p-1 w-full"
+                           readonly
+                           name="data[log_weekday]" />
+                </td>
+                <td class="border border-gray-300 py-2 px-2 text-center">
+                    <select class="border p-1 w-full" name="data[weather]">
+                        <option value="">请选择天气</option>
+                        <option value="晴">晴</option>
+                        <option value="多云">多云</option>
+                        <option value="阴">阴</option>
+                        <option value="小雨">小雨</option>
+                        <option value="大雨">大雨</option>
+                        <option value="雪">雪</option>
+                    </select>
+                </td>
+            </tr>
+
+            <!-- 第3行：值班人员 -->
+            <tr>
+                <td colspan="4" class="border border-gray-300 py-2 px-2">
+                    值班人员：
+                    <input type="text" class="border p-1 w-1/2" name="data[duty_staff_1]" />
+                </td>
+            </tr>
+            <!-- 第4行：电站运行情况 -->
+            <tr>
+                <td colspan="4" class="border border-gray-300 py-2 px-2">
+                    电站运行情况：
+                    <input type="text" class="border p-1 w-full" name="data[power_station_status]" />
+                </td>
+            </tr>
+            <!-- 第5行：时间、事件记录 -->
+            <tr class="bg-gray-100">
+                <th class="border border-gray-300 py-2 px-2 text-center">时  间</th>
+                <th colspan="3" class="border border-gray-300 py-2 px-2 text-center">事件记录</th>
+            </tr>
+            <!-- 默认只保留一行，通过 JS 动态添加/删除 -->
+            <tbody id="timeEventTbody">
+                <tr>
+                    <td class="border border-gray-300 py-2 px-2 text-center">
+                        <input type="time" class="border p-1 w-full" name="data[time_event_records][0][time]" />
+                    </td>
+                    <td colspan="3" class="border border-gray-300 py-2 px-2">
+                        <input type="text" placeholder="事件内容" class="border p-1 w-full" name="data[time_event_records][0][event]" />
+                    </td>
+                </tr>
+            </tbody>
+            <!-- 在事件记录部分后面添加“添加一行”、“删除行”按钮 -->
+            <tr>
+                <td colspan="4" class="border border-gray-300 py-2 px-2 text-center">
+                    <button type="button"
+                            onclick="addTimeEventRow()"
+                            class="px-4 py-2 bg-green-500 text-white rounded">
+                        添加一行
+                    </button>
+                    <button type="button"
+                            onclick="removeTimeEventRow()"
+                            class="px-4 py-2 bg-red-500 text-white rounded ml-2">
+                        删除行
+                    </button>
+                </td>
+            </tr>
+            <!-- 第12行：值班人员 -->
+            <tr>
+                <td colspan="4" class="border border-gray-300 py-2 px-2">
+                    值班人员：
+                    <input type="text" class="border p-1 w-1/2" name="data[duty_staff_2]" />
+                </td>
+            </tr>
+        </table>
+		<div class="mt-4 flex space-x-4">
+			<button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">
+				提交
+			</button>
+			<button type="button" onclick="exportToTxt()" class="px-4 py-2 bg-yellow-600 text-white rounded">
+				导出为文本文件
+			</button>
+			<button type="button" onclick="window.print()" class="px-4 py-2 bg-green-600 text-white rounded">
+				打印为PDF
+			</button>
+		</div>
+    </form>
+	<script>
+	/**
+	 * 将表单内容导出为文本文件，可用Word/WPS打开或再导成PDF
+	 */
+	function exportToTxt() {
+		const stationName = document.getElementById('c-station_id').value || '未知项目';
+		const logDate = document.getElementById('logDate').value || '未知日期';
+		const logWeekday = document.getElementById('logWeekday').value || '';
+		const weather = document.querySelector('select[name="data[weather]"]').value || '';
+		const dutyStaff1 = document.querySelector('input[name="data[duty_staff_1]"]').value || '';
+		const powerStationStatus = document.querySelector('input[name="data[power_station_status]"]').value || '';
+		const dutyStaff2 = document.querySelector('input[name="data[duty_staff_2]"]').value || '';
+
+		// 时间事件记录
+		let eventRows = '';
+		const tbody = document.getElementById('timeEventTbody');
+		for(let row of tbody.querySelectorAll('tr')) {
+			const time = row.querySelector('input[type="time"]')?.value || '';
+			const event = row.querySelector('input[type="text"]')?.value || '';
+			if(time || event) {
+				eventRows += `  ${time}   ${event}\n`;
+			}
+		}
+
+		let content = `光伏电站运维日志\n\n` +
+					  `项目名称：${stationName}\n` +
+					  `日期：${logDate}${logWeekday ? "（" + logWeekday + "）" : ""}\n` +
+					  `天气：${weather}\n` +
+					  `值班人员（早）：${dutyStaff1}\n` +
+					  `电站运行情况：${powerStationStatus}\n` +
+					  `\n时间事件记录：\n${eventRows || "  暂无记录\n"}\n` +
+					  `值班人员（晚）：${dutyStaff2}\n`;
+
+		// 生成文件名
+		let fileName = `运维日志_${stationName}_${logDate}.txt`;
+
+		// 下载为txt文件
+		const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+		const link = document.createElement('a');
+		link.href = URL.createObjectURL(blob);
+		link.download = fileName.replace(/[\\/:*?"<>|]/g, '_'); // 处理非法文件名字符
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+	}
+	</script>
+    <script>
+        // 与外部通信相关的脚本（与 SVG 编辑器或其他机制）
+        window.parent.postMessage({action: "ready"}, "*");
+        window.console = new Proxy(console, {
+            get(target, prop) {
+                if (['log', 'warn', 'error'].includes(prop)) {
+                    return new Proxy(target[prop], {
+                        apply(fn, thisArg, args) {
+                            fn.apply(thisArg, args);
+                            window.parent.postMessage({
+                                action: 'console',
+                                type: prop,
+                                args: args.map((arg) => {
+                                    try {
+                                        return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+                                    } catch (e) {
+                                        return arg;
+                                    }
+                                })
+                            }, '*');
+                        }
+                    });
+                }
+                return target[prop];
+            }
+        });
+    </script>
+</body>
+</html>

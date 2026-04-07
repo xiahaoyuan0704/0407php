@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'Device_name'            => '设备名称',
+    'Device_type'            => '设备类型',
+    'Device_use'             => '用途归类',
+    'Product_name'           => '产品名称',
+    'Device_model'           => '设备型号',
+    'Dangri'                 => '当日发电',
+    'Leiji'                  => '累计发电',
+    'Fadian'                 => '发电功率',
+    'Rated_power'            => '额定功率',
+    'Rated_power_unit'       => '额定功率单位',
+    'Rated_voltage'          => '额定电压',
+    'Rated_voltage_unit'       => '额定功率单位',
+    'Rated_electric_current' => '额定电流',
+    'Rated_electric_current_unit'       => '额定功率单位',
+    'Factory_name'           => '厂家名称',
+    'Move_name'              => '投运时间',
+    'Station_id'             => '站点id',
+    'Config'                 => '配置',
+    'Station.name'           => '站点名称',
+    'Station.company'        => '运维公司',
+    'Station.user_company'   => '用户公司',
+];

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+	<meta charset="UTF-8" />
+	<title>事故处理记录单</title>
+	<script src="https://cdn.tailwindcss.com"></script>
+    <script src="/assets/js/jquery-3.1.1.min.js"></script>
+    <script src="/assets/js/html-docx.js"></script>  
+	<script type="text/javascript">
+		var require = {
+			config:  {"site":{"name":"\u5149\u4f0f\u7ba1\u7406\u5e73\u53f0","cdnurl":"","version":1762482427,"timezone":"Asia\/Shanghai","languages":{"backend":"zh-cn","frontend":"zh-cn"}},"upload":{"cdnurl":"","uploadurl":"\/fast.php\/ajax\/upload","bucket":"local","maxsize":"10mb","mimetype":"jpg,png,bmp,jpeg,gif,webp,zip,rar,xls,xlsx,wav,mp4,mp3,webm,pdf,svg","chunking":false,"chunksize":2097152,"savekey":"\/uploads\/{year}{mon}{day}\/{filemd5}{.suffix}","multipart":[],"multiple":false,"fullmode":false,"thumbstyle":"","storage":"local"},"modulename":"admin","controllername":"form","actionname":"edit","jsname":"backend\/form","moduleurl":"\/fast.php","language":"zh-cn","referer":null,"__PUBLIC__":"\/","__ROOT__":"\/","__CDN__":""}    };
+	</script>
+    <style>
+        body { font-family: sans-serif; }
+        #pdfContent { display: none; }
+        #pdfContent table { width: 100%; border-collapse: collapse; }
+        #pdfContent table, #pdfContent th, #pdfContent td { border: 1px solid black; padding: 8px; }
+        #pdfContent th { background-color: #f2f2f2; }
+		
+		.text-sm {
+			font-size: 1.2rem;
+		}
+		.collapse{
+			visibility: unset;
+		}
+    </style>
+</head>
+<body class="bg-gray-100 p-6 pt-24">
+
+		<div class="max-w-2xl mx-auto bg-white rounded-lg shadow-md p-4">
+  <!-- 表3：事故处理记录单 -->
+  <form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST" action="">
+      <table class="min-w-full border-collapse border border-gray-300 text-sm mb-8">
+          <!-- 第1行：编号、日期 -->
+          <tr class="bg-gray-200">
+              <th colspan="4" class="border border-gray-300 py-2 px-2 text-center font-bold">
+                  事故处理记录单
+              </th>
+          </tr>
+
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right w-1/4">项目名称：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                    <input id="c-station_id" data-rule="required" data-source="/index/user/station" class="form-control selectpage" name="data[station_id]" type="text" value="{$row.station_id}">
+              </td>
+          </tr>
+
+
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">编号：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写编号" name="data[serial_number]" value="{$row.form_data.serial_number}" />
+              </td>
+          </tr>
+
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">日期：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input id="logDate" type="date" class="border p-1 w-full" name="data[log_date]" value="{$row.form_data.log_date}" />
+              </td>
+          </tr>
+
+          <!-- 第2行：设备名称、缺陷类别 -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">设备名称：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写设备名称" name="data[device_name]" value="{$row.form_data.device_name}" />
+              </td>
+          </tr>
+
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">缺陷类别：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写缺陷类别" name="data[defect_category]" value="{$row.form_data.defect_category}" />
+              </td>
+          </tr>
+
+          <!-- 第3行：缺陷内容（1列） -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">缺陷内容：</th>
+              <td colspan="3" class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写缺陷内容" name="data[defect_content]" value="{$row.form_data.defect_content}" />
+              </td>
+          </tr>
+
+          <!-- 第4行：运行班组、发现人 -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">运行班组：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写运行班组" name="data[operating_team]" value="{$row.form_data.operating_team}" />
+              </td>
+          </tr>
+
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">发现人：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写发现人" name="data[finder]" value="{$row.form_data.finder}" />
+              </td>
+          </tr>
+
+          <!-- 第5行：待处理原因（2列） -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">待处理原因：</th>
+              <td colspan="3" class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写待处理原因" name="data[reason_for_pending]" value="{$row.form_data.reason_for_pending}" />
+              </td>
+          </tr>
+
+          <!-- 第6行：处理措施（2列） -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">处理措施：</th>
+              <td colspan="3" class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写处理措施" name="data[treatment_measures]" value="{$row.form_data.treatment_measures}" />
+              </td>
+          </tr>
+
+          <!-- 第7行：处理结果、消缺人 -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">处理结果：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写处理结果" name="data[treatment_result]" value="{$row.form_data.treatment_result}" />
+              </td>
+          </tr>
+
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">消缺人：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写消缺人" name="data[defect_remover]" value="{$row.form_data.defect_remover}" />
+              </td>
+          </tr>
+
+          <!-- 第8行：消缺时间、验收人 -->
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">消缺时间：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="date" class="border p-1 w-full" name="data[defect_removal_time]" value="{$row.form_data.defect_removal_time}" />
+              </td>
+          </tr>
+
+          <tr>
+              <th class="border border-gray-300 py-2 px-2 text-right">验收人：</th>
+              <td class="border border-gray-300 py-2 px-2">
+                  <input type="text" class="border p-1 w-full" placeholder="填写验收人" name="data[inspector]" value="{$row.form_data.inspector}" />
+              </td>
+          </tr>
+      </table>
+
+    <div class="mt-4">
+		<button type="submit" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">提交</button>
+		<button type="button" onclick="generatePDF()" class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">生成WORD</button>
+    </div>
+  </form>
+    </div>
+	<div id="pdfContent" style="display:none">
+		<table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:18px;" border="1">
+			<tr>
+				<th colspan="4" style="font-size:28px; height:60px; text-align:center;">事故处理记录单</th>
+			</tr>
+			<tr>
+				<td colspan="4" class="left">项目名称：<span id="pdf-projectName"></span></td>
+			</tr>
+			<tr>
+				<td>编号：</td><td><span id="pdf_serial_number"></span></td>
+				<td>日期：</td><td><span id="pdf_log_date"></span></td>
+			</tr>
+			<tr>
+				<td>设备名称</td>
+				<td><span id="pdf_device_name"></span></td>
+				<td>缺陷类别</td>
+				<td><span id="pdf_defect_category"></span></td>
+			</tr>
+			<tr>
+				<td>缺陷内容</td>
+				<td colspan="3"><span id="pdf_defect_content"></span></td>
+			</tr>
+			<tr>
+				<td>运行班组</td>
+				<td><span id="pdf_operating_team"></span></td>
+				<td>发现人</td>
+				<td><span id="pdf_finder"></span></td>
+			</tr>
+			<tr>
+				<td>待处理原因</td>
+				<td colspan="3"><span id="pdf_reason_for_pending"></span></td>
+			</tr>
+			<tr>
+				<td rowspan="3" style="writing-mode:vertical-lr;text-align:center;">处理措施</td>
+				<td colspan="3" rowspan="3" style="vertical-align:top;"><span id="pdf_treatment_measures"></span></td>
+			</tr>
+			<tr style="height:60px;"></tr>
+			<tr style="height:60px;"></tr>
+			<tr>
+				<td>处理结果</td>
+				<td><span id="pdf_treatment_result"></span></td>
+				<td>消缺人</td>
+				<td><span id="pdf_defect_remover"></span></td>
+			</tr>
+			<tr>
+				<td>消缺时间</td>
+				<td><span id="pdf_defect_removal_time"></span></td>
+				<td>验收人</td>
+				<td><span id="pdf_inspector"></span></td>
+			</tr>
+		</table>
+	</div>
+
+<script>
+function generatePDF() {
+	document.getElementById('pdf-projectName').textContent = document.getElementById('c-station_id_text').value || '';
+    // 1. 遍历所有表单字段，根据表单 name 自动写到 pdf_xxx
+    document.querySelectorAll('#add-form [name^="data["]').forEach(function(input){
+        // 取 name 里的 data[x]
+        const match = input.name.match(/^data\[(\w+)\]$/);
+        if (!match) return;
+        var key = match[1]; // 例如 serial_number
+        var val = input.value;
+        // 日期类型“日期”如果要用 yyyy年MM月dd日，可以这里格式化
+        if (input.type === 'date' && key === 'log_date' && val) {
+            const d = new Date(val);
+            val = d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+        }
+        // 填充到 PDF 里的 span
+        var target = document.getElementById('pdf_' + key);
+        if(target) target.textContent = val;
+    });
+
+
+		// 获取要导出的HTML内容
+		var contentHtml = '<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;}th,td{border:1px solid #222;padding:8px;}</style></head><body>' 
+			+ document.getElementById('pdfContent').innerHTML 
+			+ '</body></html>';
+
+		// 用 html-docx-js 生成Docx Blob
+		var docxBlob = window.htmlDocx.asBlob(contentHtml);
+		  // 克隆并清理固定宽度（mm）避免缩放
+	  const src   = document.getElementById('pdfContent');
+	  const clone = src.cloneNode(true);
+
+	  // 去除或覆盖所有可能的宽度/最小最大宽度，防止被当成窄块
+	  clone.removeAttribute('style');
+	  clone.querySelectorAll('[style]').forEach(el => {
+		el.style.width = '';
+		el.style.minWidth = '';
+		el.style.maxWidth = '';
+	  });
+
+	  // 统一用 CSS 控制宽度为 100%，A4 页边距
+	  const css = `
+		@page { size: A4; margin: 20mm; }
+		body { font-family: "Microsoft YaHei", Arial, sans-serif; font-size: 12pt; }
+		table { width: 100% !important; border-collapse: collapse; table-layout: fixed; }
+		th, td { border: 1px solid #222; padding: 6pt; box-sizing: border-box; }
+		th { background: #f2f2f2; font-weight: 600; text-align: center; }
+	  `;
+
+	  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+clone.innerHTML+'</body></html>';
+
+	  // 生成并下载 docx
+	  const blob = window.htmlDocx.asBlob(html, {
+		orientation: 'portrait',
+		margins: { top: 720, right: 720, bottom: 720, left: 720 }
+	  });
+	  
+		var station = document.getElementById('c-station_id_text').value;
+		var date = document.getElementById('logDate').value;
+		const filename = station + '-事故处理记录单-' + date + '.docx';
+		const a = document.createElement('a');
+		a.href = URL.createObjectURL(blob);
+		a.download = filename;
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+	}
+
+window.parent.postMessage({ action: "ready" }, "*"); 
+
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>    

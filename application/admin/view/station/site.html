@@ -1,0 +1,1831 @@
+<div id="main" role="main">
+    <div class="tab-content tab-addtabs">
+        <div id="content">
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <section class="content-header hide">
+                        <h1>
+                            控制台 <small>Control panel</small>
+                        </h1>
+                    </section>
+                    <div class="content">
+
+                        <style type="text/css">
+                            .btn-list {
+                                position: fixed;
+                                right: 40px;
+                            }
+
+                            .div-flex {
+                                display: flex
+                            }
+
+                            .div-flex .form-group {
+                                margin-right: 50px;
+                                text-align: center;
+                                line-height: 25px;
+                                margin-bottom: 0;
+                            }
+
+                            .tab-pane {
+                                border: 1px solid #F6F6F6;
+                            }
+
+                            .i-color {
+                                font-size: 34px;
+                                margin-right: 10px;
+                                color: #86C3FF;
+                            }
+
+                            .thumbnail {
+                                display: flow-root;
+                                width: max-content;
+                            }
+
+                            .thumbnail img {
+                                width: 50px;
+                                float: left;
+                                padding: 5px;
+                            }
+                            .brief-item {
+                                width: calc(50% - 16px);
+                                height: 100px;
+                                cursor: pointer;
+                                border-radius: 3px;
+                                /*-webkit-box-shadow: rgb(9 30 66 / 25%) 0 1px 1px, rgb(9 30 66 / 31%) 0 0 1px;*/
+                                /*box-shadow: 0 1px 1px rgb(9 30 66 / 25%), 0 0 1px rgb(9 30 66 / 31%);*/
+                                margin: 8px 8px 16px 8px;
+                            }
+                            
+                            .brief-item-25-nopadd {
+                                width: calc(25% - 16px);
+                                height: 150px;
+                                cursor: pointer;
+                                border-radius: 3px;
+                                -webkit-box-shadow: rgb(9 30 66 / 25%) 0 1px 1px, rgb(9 30 66 / 31%) 0 0 1px;
+                                box-shadow: 0 1px 1px rgb(9 30 66 / 25%), 0 0 1px rgb(9 30 66 / 31%);
+                                margin: 8px 8px 16px 8px;
+                            }
+                            .brief-item img{
+                                width: 80%;
+                            }
+
+                            .brief-item .chart_box {
+                                position: absolute;
+                                left: 0px;
+                                top: 20px;
+                                width: 101px;
+                                height: 80px;
+                                user-select: none;
+                                -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+                                padding: 0px;
+                                margin: 0px;
+                                border-width: 0px;
+                            }
+
+                            .brief-item .title {
+                                color: #000;
+                                font-size: 16px;
+                            }
+
+                            .brief-item .number {
+                                margin-top: 16px;
+                                margin-right: 5px;
+                                overflow: hidden;
+                                font-size: 24px;
+                                line-height: 1;
+                                white-space: nowrap;
+                            }
+
+                            .brief-item .col-xs-6 {
+                                padding: 0;
+                                padding-top: 25px;
+                            }
+
+                            .brief-item .number .unit {
+                                margin-left: 4px;
+                                font-size: 12px;
+                            }
+
+                            .brief-item .des {
+                                margin-top: 16px;
+                                color: #5e6c84;
+                            }
+
+                            .brief-item .panel {
+                                border: 0;
+                            }
+
+                            .brief-item .des .rate {
+                                margin-left: 8px;
+                                font-size: 14px;
+                            }
+
+                            .brief-item .des .rate.top {
+                                color: #ff5630;
+                            }
+
+                            .brief-item .des .rate.bottom {
+                                color: #36b37e;
+                            }
+
+                            .brief-item.is-current, .brief-item.is-current .title, .brief-item.is-current .des {
+                                background-color: #0052cc !important;
+                                color: #fff !important;
+                                font-weight: 500;
+                            }
+
+                            .brief-box {
+                                position: relative;
+                                /*background-color: #fff;
+                                border: 1px solid #dfe1e6;*/
+                                border-radius: 3px;
+								padding-bottom: 10px;
+                            }
+
+                            .brief-item:hover {
+                                box-shadow: rgba(9, 30, 66, 0.25) 0px 2px 4px, rgba(9, 30, 66, 0.31) 0px 0px 1px;
+                            }
+
+                            .brief-box:before {
+                                position: absolute;
+                                top: 0;
+                                right: 0;
+                                left: 0;
+                                height: 4px;
+                                content: " ";
+                                /*background-color: #0052cc;*/
+                                border-radius: 2px;
+                            }
+
+                            .brief-box .brief-title {
+                                padding: 16px 16px 0;
+                            }
+
+                            .brief-box .brief-title .fa {
+                                padding: 3px;
+                                margin-right: 8px;
+                                font-size: 12px;
+                                color: #fff;
+                                background-color: #0052cc;
+                                border-radius: 3px;
+                            }
+
+                            body {
+                                background-color: #fff;
+                            }
+
+                            .brief-wrap {
+                                -webkit-box-flex: 0;
+                                -ms-flex: 0 0 33%;
+                                flex: 0 0 33%;
+                            }
+
+                            .brief-wrap .brief {
+                                -ms-flex-negative: 0;
+                                flex-shrink: 0;
+                                padding: 16px;
+                                margin-bottom: 16px;
+                                cursor: pointer;
+                                background-color: #ebecf0;
+                                border-radius: 3px;
+                            }
+
+                            .brief .title {
+                                overflow: hidden;
+                                line-height: 20px;
+                                color: #5e6c84;
+                                white-space: nowrap;
+                            }
+
+                            .brief .value {
+                                min-height: 20px;
+                                margin-top: 8px;
+                                overflow: hidden;
+                                font-size: 20px;
+                                font-weight: 700;
+                                line-height: 1;
+                                white-space: nowrap;
+                            }
+
+                            .brief .value .value-unit {
+                                font-size: 20px;
+                            }
+
+                            .section__hd {
+                                padding: 10px 0;
+                            }
+
+                            .el-divider--horizontal {
+                                position: relative;
+                                height: 2px;
+                                margin: 12px 0;
+                                display: block;
+                                width: 100%;
+                                background-color: #dfe1e6;
+                            }
+
+                            .el-divider--horizontal .el-divider__text.is-left {
+                                top: -10px;
+                                padding-right: 8px;
+                                padding-left: 0;
+                                font-size: 16px;
+                                position: absolute;
+                                background-color: #fff;
+                                color: #172b4d;
+                            }
+
+                            .wk-toggle-button__bd {
+                                position: relative;
+                                display: -webkit-box;
+                                display: -ms-flexbox;
+                                display: flex;
+                                -ms-flex-wrap: wrap;
+                                flex-wrap: wrap;
+                                width: -webkit-max-content;
+                                width: -moz-max-content;
+                                width: max-content;
+                                max-width: 100%;
+                                padding: 4px;
+                                font-size: 12px;
+                                font-weight: 600;
+                                line-height: 1.3333;
+                                text-transform: uppercase;
+                                background-color: #ebecf0;
+                                border-radius: 3px;
+                            }
+
+                            .wk-toggle-item.selected {
+                                background-color: #fff;
+                                border-radius: 3px;
+                                -webkit-box-shadow: rgba(13, 20, 36, .18) 0 3px 5px, rgba(13, 20, 36, .29) 0 0 1px !important;
+                                box-shadow: 0 3px 5px rgba(13, 20, 36, .18), 0 0 1px rgba(13, 20, 36, .29) !important;
+                            }
+
+                            .wk-toggle-item {
+                                display: block;
+                                padding: 0 5px;
+                                line-height: 24px;
+                                cursor: pointer;
+                                border-radius: 3px;
+                            }
+
+                            .form-control {
+                                padding-right: 20px;
+                                display: inline-block;
+                            }
+
+                            [disabled] {
+                                border-radius: 3px;
+                                border: 0 !important;
+                                background-image: none !important;
+                                color: #a5adba !important;
+                            }
+
+                            .tooltip-inner {
+                                margin: 0;
+                                padding: 8px 14px;
+                                font-size: 13px;
+                                background-color: #f7f7f7;
+                                border: 1px solid #ebebeb;
+                                border-bottom: 1px solid #ebebeb;
+                                border-radius: 4px 4px 0 0;
+                                color: #000;
+                                text-align: left;
+                            }
+
+                            .dashboard-title {
+                                font-size: 24px;
+                            }
+                            .panel-body{
+                                padding: 0;
+                            }
+                            /* 隐藏非默认显示的表单组 */
+                            .form-group[data-time-type="month"],
+                            .form-group[data-time-type="year"], 
+                            .form-group[data-time-type1="month"],
+                            .form-group[data-time-type1="year"] {
+                                display: none;
+                            }
+
+                            /* 激活按钮的样式 */
+                            .active-btn {
+                                background-color: #18bc9c; /* 绿色，可根据需求调整 */
+                                color: white;
+                            }
+                            .btn-primary:hover,.btn-primary:active,.btn-primary:focus{
+                                background-color: #18bc9c;
+                            }
+                            .tian{
+                                margin-top: 15px;
+                            }
+                            .tianqi i{
+                                width: 60px;
+                                height: 60px;
+                                border-radius: 50%;
+                                background-color: #f7f6f6;
+                                line-height: 60px;
+                                text-align: center;
+                                font-size: 28px;
+                            }
+                            .rifa div{
+                                line-height: 30px;
+                                text-align: center;
+                            }
+                            .gonglv{
+                                margin-top: 10px;
+                                margin-bottom: 10px;
+                                font-size: 16px;
+                                font-weight: 800; 
+                            }
+                            .allcol{
+                                display: flex;
+                            }
+                            .col{
+                                width: 25%;
+                            }
+                            .allcol{
+                                font-size: 16px;
+                                font-weight: 600;
+                            }
+                            .brief-title h4{
+                                font-weight: 800;
+                            }
+                            .panel{
+                                border:0;
+                            }
+
+                            /*dashboard*/
+                        </style>
+                        <style type="text/css">
+                            .sm-st {
+                                background: #fff;
+                                padding: 20px;
+                                -webkit-border-radius: 3px;
+                                -moz-border-radius: 3px;
+                                border-radius: 3px;
+                                margin-bottom: 20px;
+                            }
+
+                            .sm-st-icon {
+                                width: 60px;
+                                height: 60px;
+                                display: inline-block;
+                                line-height: 60px;
+                                text-align: center;
+                                font-size: 30px;
+                                background: #eee;
+                                -webkit-border-radius: 5px;
+                                -moz-border-radius: 5px;
+                                border-radius: 5px;
+                                float: left;
+                                margin-right: 10px;
+                                color: #fff;
+                            }
+
+                            .sm-st-info {
+                                padding-top: 2px;
+                            }
+
+                            .sm-st-info span {
+                                display: block;
+                                font-size: 24px;
+                                font-weight: 600;
+                            }
+
+                            .orange {
+                                background: #fa8564 !important;
+                            }
+
+                            .tar {
+                                background: #45cf95 !important;
+                            }
+
+                            .sm-st .green {
+                                background: #86ba41 !important;
+                            }
+
+                            .pink {
+                                background: #AC75F0 !important;
+                            }
+
+                            .yellow-b {
+                                background: #fdd752 !important;
+                            }
+
+                            .stat-elem {
+
+                                background-color: #fff;
+                                padding: 18px;
+                                border-radius: 40px;
+
+                            }
+
+                            .stat-info {
+                                text-align: center;
+                                background-color: #fff;
+                                border-radius: 5px;
+                                margin-top: -5px;
+                                padding: 8px;
+                                -webkit-box-shadow: 0 1px 0px rgba(0, 0, 0, 0.05);
+                                box-shadow: 0 1px 0px rgba(0, 0, 0, 0.05);
+                                font-style: italic;
+                            }
+
+                            .stat-icon {
+                                text-align: center;
+                                margin-bottom: 5px;
+                            }
+
+                            .st-red {
+                                background-color: #F05050;
+                            }
+
+                            .st-green {
+                                background-color: #27C24C;
+                            }
+
+                            .st-violet {
+                                background-color: #7266ba;
+                            }
+
+                            .st-blue {
+                                background-color: #23b7e5;
+                            }
+
+                            .stats .stat-icon {
+                                color: #28bb9c;
+                                display: inline-block;
+                                font-size: 26px;
+                                text-align: center;
+                                vertical-align: middle;
+                                width: 50px;
+                                float: left;
+                            }
+
+                            .stat {
+                                white-space: nowrap;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                                display: inline-block;
+                            }
+
+                            .stat .value {
+                                font-size: 20px;
+                                line-height: 24px;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                                font-weight: 500;
+                            }
+
+                            .stat .name {
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                                margin: 5px 0;
+                            }
+
+                            .stat.lg .value {
+                                font-size: 26px;
+                                line-height: 28px;
+                            }
+
+                            .stat-col {
+                                margin:0 0 10px 0;
+                            }
+                            .stat.lg .name {
+                                font-size: 16px;
+                            }
+
+                            .stat-col .progress {
+                                height: 2px;
+                            }
+
+                            .stat-col .progress-bar {
+                                line-height: 2px;
+                                height: 2px;
+                            }
+
+                            .item {
+                                padding: 30px 0;
+                            }
+
+
+                            #statistics .panel {
+                                min-height: 150px;
+                            }
+
+                            #statistics .panel h5 {
+                                font-size: 14px;
+                            }
+                            .numzhi{
+                                position: relative; 
+                                width: 101px; 
+                                height: 80px;
+                                line-height: 80px;
+                                font-size: 36px;
+                            }
+                            .shuunit{
+                                margin-top: 15px;
+                                font-weight: 700;
+                            }
+                            .zhandian div{
+                                margin-top:15px; 
+                                font-size: 18px;
+                                font-weight: 700;
+                            }
+                            .shijian{
+                                margin-top: 20px;
+                            }
+                            #contacts .fixed-table-body{
+                                overflow-x: auto;
+                                overflow-y: auto;
+                                height: 250px;
+                            }
+                            .fixed-table-pagination{
+                                display: none;
+                            }
+                        </style>
+                        <style>
+                            body {
+                                font-family: Arial, sans-serif;
+                                background-color: #f4f4f4;
+                                margin: 0;
+                            }
+
+                           .brief-dig-box {
+                                background-color: white;
+                                border-radius: 5px;
+                                box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+                            }
+
+                           .brief-title h4 {
+                                margin: 0;
+                                font-size: 20px;
+                                color: #333;
+                            }
+
+                           .chart {
+                                /*border: 1px solid #ccc;*/
+                                margin-bottom: 10px;
+                            }
+
+                           .scroll-list {
+                                height: 500px;
+                                width: 100%;
+                                overflow: hidden;
+                                position: relative;
+                            }
+
+                           .scroll-list ul {
+                                list-style: none;
+                                padding: 0;
+                                margin: 0;
+                                position: relative;
+                                animation: scroll 30s linear infinite;
+                            }
+
+                            @keyframes scroll {
+                                0% {
+                                    top: 0;
+                                }
+
+                                100% {
+                                    top: -30%;
+                                }
+                            }
+
+                           .scroll-list li {
+                                font-size: 16px;
+                                margin-bottom: 10px;
+                                color: #555;
+                            }
+
+                           .circle {
+                                display: inline-block;
+                                width: 10px;
+                                height: 10px;
+                                border-radius: 50%;
+                                margin-right: 5px;
+                            }
+
+                           .yellow {
+                                background-color: yellow;
+                            }
+
+                           .orange {
+                                background-color: orange;
+                            }
+
+                           .red {
+                                background-color: red;
+                            }
+                        </style>
+
+                        <style>
+
+                            #basic {
+                                background-color: white;
+                                border-radius: 8px;
+                                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+                                padding: 20px;
+                            }
+
+                          .brief-item-container {
+                                display: flex;
+                                flex-wrap: wrap;
+                                margin: -8px;
+                            }
+
+                          .brief-item-25 {
+                                width: calc(25% - 16px);
+                                height: 150px;
+                                cursor: pointer;
+                                border-radius: 3px;
+                                box-shadow: 0 1px 1px rgba(9, 30, 66, 0.25), 0 0 1px rgba(9, 30, 66, 0.31);
+                                margin: 8px;
+                                background-color: white;
+                                transition: background-color 0.3s ease;
+                            }
+
+                            .brief-item-25:hover {
+                                background-color: #f9f9f9;
+                            }
+                            .brief-item-25 .panel{
+                                margin-top: 30px;
+                            }
+
+                          .brief-title h4 {
+                                font-size: 18px;
+                                color: #333;
+                                margin: 0;
+                                padding-left: 15px;
+                            }
+
+                          .brief-title i {
+                                margin-right: 5px;
+                            }
+
+                          .allcol {
+                                display: flex;
+                                justify-content: space-around;
+                                padding: 0 15px;
+                                margin-top: 10px;
+                            }
+
+                          .col {
+                                text-align: center;
+                            }
+
+                          .col div:first-child {
+                                color: #666;
+                                font-size: 14px;
+                            }
+
+                          .col div:last-child {
+                                font-weight: bold;
+                                font-size: 16px;
+                            }
+
+                          .brief-item-25 img {
+                                display: block;
+                                margin: 10px auto;
+                                width: 50px;
+                                height: 50px;
+                            }
+
+                            #toolbar_records {
+                                margin-bottom: 15px;
+                            }
+
+                          .btn-refresh {
+                                background-color: #007BFF;
+                                color: white;
+                                border: none;
+                                padding: 8px 12px;
+                                border-radius: 4px;
+                                cursor: pointer;
+                                transition: background-color 0.3s ease;
+                            }
+
+                          .btn-refresh:hover {
+                                background-color: #0056b3;
+                            }
+
+                            table {
+                                width: 100%;
+                                border-collapse: collapse;
+                            }
+
+                            table, th, td {
+                                border: 1px solid #ddd;
+                            }
+
+                            th, td {
+                                padding: 8px;
+                                text-align: left;
+                            }
+
+                            th {
+                                background-color: #f2f2f2;
+                            }
+                            svg{
+                                background: #000;
+                            }
+                        </style>
+                        <style>
+                          .alert-list {
+                                list-style-type: none;
+                                padding: 0;
+                                margin: 0;
+                            }
+
+                          .alert-item {
+                                display: flex;
+                                align-items: center;
+                                justify-content: space-between;
+                                border: 1px solid #e5e7eb;
+                                border-radius: 0.375rem;
+                                padding: 0.75rem 1rem;
+                                margin-bottom: 0.5rem;
+                                transition: background-color 0.3s ease;
+                            }
+
+                          .alert-item:hover {
+                                background-color: #f9fafb;
+                            }
+
+                          .alert-circle {
+                                display: inline-block;
+                                width: 12px;
+                                height: 12px;
+                                border-radius: 50%;
+                                margin-right: 0.75rem;
+                            }
+
+                          .alert-circle-yellow {
+                                background-color: #facc15;
+                            }
+
+                          .alert-circle-orange {
+                                background-color: #fb923c;
+                            }
+
+                          .alert-circle-red {
+                                background-color: #ef4444;
+                            }
+
+                          .alert-device-name {
+                                font-weight: 600;
+                                margin-right: 1rem;
+                            }
+
+                          .alert-description {
+                                color: #6b7280;
+                            }
+
+                          .alert-state-button {
+                                background-color: #3b82f6;
+                                color: white;
+                                padding: 0.5rem 1rem;
+                                border-radius: 0.375rem;
+                                text-decoration: none;
+                                transition: background-color 0.3s ease;
+								white-space: nowrap;
+                            }
+
+                          .alert-state-button:hover {
+                                background-color: #2563eb;
+                            }
+                        </style>
+                        <style>
+                            /* 整体布局 */
+                            body {
+                                font-family: Arial, sans-serif;
+                            }
+
+                            /* 视频容器样式 */
+                            #video-container {
+                                width: 100%;
+                                text-align: center;
+                                min-height: 675px;
+                                background-color: #000;
+                                height: 675px;
+                                overflow: scroll;
+                            }
+
+                            /* 视频项样式 */
+                           .video-item {
+                                width: 400px;
+                                height: 215px;
+                            }
+                            /* 视频项样式 */
+                           .video-item1 {
+                                width: 600px;
+                                height: 314px;
+                            }
+                            /* 视频项样式 */
+                           .video-item2 {
+                                width: 1200px;
+                                height: 645px;
+                            }
+
+                            /* 按钮组样式 */
+                           .btn-group {
+                                margin-bottom: 10px;
+                            }
+
+                            /* 表格样式 */
+                            #zhibo-table {
+                                height: 600px;
+                                overflow-y: auto;
+                            }
+
+                            table {
+                                width: 100%;
+                                border-collapse: collapse;
+                            }
+
+                            th,
+                            td {
+                                border: 1px solid #ccc;
+                                padding: 8px;
+                                text-align: left;
+                            }
+
+                            th {
+                                background-color: #f0f0f0;
+                            }
+							#c-operation_day{
+								width: 120px;
+								float: right;
+							}
+							.brief-box .brief-title{
+								height:50px;
+							}
+							.number .unit{
+								color:#000;
+							}
+							.shuunit .unit{
+								font-size: 22px;
+								color: #18bc9c;
+							}
+							.type-switch-btn.active,.type-switch-btn1.active {
+								font-weight: bold;
+								color: #fff;
+								background-color: #357ae8;
+								border-color: #357ae8;
+							}
+							.type-switch-btn,.type-switch-btn1{
+								width:120px;
+							}
+							.gonglvinfo,.gonglvinfo1{
+								display:none;
+							}
+                        </style>
+                        <div class="panel panel-default panel-intro">
+							<form id="edit-form" class="form-horizontal" role="form" data-toggle="validator" method="POST" action="">
+                            <div>
+                                <div class="div-flex">
+                                    <i class="fa fa-address-card i-color"></i>
+                                    <div style="line-height: 35px"><b>{$row.name}</b>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+
+                                <ul class="nav nav-tabs" role="tablist">
+                                    <li role="presentation" class="active"><a id="a1" href="#record" aria-controls="home"
+                                            role="tab" data-toggle="tab">站点概况</a></li>
+                                    <li role="presentation"><a id="a2" href="#basic" aria-controls="profile" role="tab"
+                                            data-toggle="tab">设备管理</a></li>
+                                    <li role="presentation"><a id="a3" href="#contacts" aria-controls="messages" role="tab"
+                                            data-toggle="tab">电能图表</a></li>
+                                    <li role="presentation"><a id="a4" href="#settings7" aria-controls="settings" role="tab"
+                                            data-toggle="tab">告警数据</a></li>
+                                    <li role="presentation"><a id="a7" href="#guzhang" aria-controls="settings" role="tab"
+                                            data-toggle="tab">故障数据</a></li>
+                                    <li role="presentation"><a id="a5" href="#quote" aria-controls="messages" role="tab"
+                                            data-toggle="tab">主接线图</a></li>
+                                    <li role="presentation"><a id="a6" href="#product" aria-controls="messages" role="tab"
+                                            data-toggle="tab">视频监控</a></li>
+                                    <li role="presentation"><a id="a8" href="#drawing" aria-controls="messages" role="tab"
+                                            data-toggle="tab">图纸管理</a></li>
+                                </ul>
+
+                                <div class="tab-content" style="min-height:565px">
+                                    <div role="tabpanel" class="tab-pane fade active in panel-body" id="record">
+                                        <div class="col-sm-9 brief-dig-box">
+                                            <div class="col-sm-6 brief-dig-box">
+                                                <div class="col-xs-12 col-sm-12 brief-box">
+                                                    <div class="col-xs-12 col-sm-12 brief-title">
+                                                        <h4><i class="fa fa-server"></i><span>发电/收益</span><input id="c-operation_day" class="form-control datetimepicker" data-date-format="YYYY-MM-DD"
+                                                                    data-use-current="true" name="row[operation_time1]" type="text"
+                                                                    value="<?php echo date('Y-m-d'); ?>"></h4>
+														
+                                                                
+                                                    </div>
+
+                                                    <div class="col-xs-6 col-sm-6 brief-item btn-dialog">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title">当日发电 (<span id="ri_total_station_unit">kWh</span>)</div>
+                                                                <div class="number"><span class="unit">当日收益 <span id="ri_total_station_price">0</span> <span id="ri_total_station_price_unit">元</span></span></div>
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div id="x_customer" class="chart_box" title="" data-toggle="tooltip" data-placement="top">
+                                                                    <div class="numzhi" id="ri_total_station">
+                                                                        0
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-3 col-sm-3 brief-item btn-dialog">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title">当月发电 (<span id="yue_total_station_unit">kWh</span>)</div>
+                                                                <div class="number"><span class="unit">当月收益 <span id="yue_total_station_price">0</span> <span id="yue_total_station_price_unit">元</span></span></div>
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div id="x_customer" class="chart_box" title="" data-toggle="tooltip" data-placement="top">
+                                                                    <div class="numzhi" id="yue_total_station">
+                                                                        0
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-3 col-sm-3 brief-item btn-dialog">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title">当年发电 (<span id="nian_total_station_unit">kWh</span>)</div>
+                                                                <div class="number"><span class="unit">当年收益 <span id="nian_total_station_price">0</span> <span id="nian_total_station_price_unit">元</span></span></div>
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div id="x_customer" class="chart_box" title="" data-toggle="tooltip" data-placement="top">
+                                                                    <div class="numzhi" id="nian_total_station">
+                                                                        0
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-3 col-sm-3 brief-item btn-dialog">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title">累计发电 (<span id="zong_total_station_unit">kWh</span>)</div>
+                                                                <div class="number"><span class="unit">累计收益 <span id="zong_total_station_price">0</span> <span id="zong_total_station_price_unit">元</span></span></div>
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div id="x_customer" class="chart_box" title="" data-toggle="tooltip" data-placement="top">
+                                                                    <div class="numzhi" id="zong_total_station">
+                                                                        0
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 brief-dig-box">
+                                                <div class="col-xs-12 col-sm-12 brief-box">
+                                                    <div class="col-xs-12 col-sm-12 brief-title">
+                                                        <h4><i class="fa fa-server"></i>用电</h4>
+                                                    </div>
+
+                                                    <div class="col-xs-6 col-sm-6 brief-item btn-dialog">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title">当日用电 (<span id="yong_ri_total_station_unit">kWh</span>)</div>
+                                                                <div class="number"><span class="unit">当日费用 <span id="yong_ri_total_station_price">0</span> <span id="yong_ri_total_station_price_unit">元</span></span></div>
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div id="x_customer" class="chart_box" title="" data-toggle="tooltip" data-placement="top">
+                                                                    <div class="numzhi" id="yong_ri_total_station">
+                                                                        0
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-3 col-sm-3 brief-item btn-dialog">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title">当月用电 (<span id="yong_yue_total_station_unit">kWh</span>)</div>
+                                                                <div class="number"><span class="unit">当月费用 <span id="yong_yue_total_station_price">0</span> <span id="yong_yue_total_station_price_unit">元</span></span></div>
+
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div id="x_customer" class="chart_box" title="" data-toggle="tooltip" data-placement="top">
+                                                                    <div class="numzhi" id="yong_yue_total_station">
+                                                                        0
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-3 col-sm-3 brief-item btn-dialog">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title">当年用电 (<span id="yong_nian_total_station_unit">kWh</span>)</div>
+                                                                <div class="number"><span class="unit">当年费用 <span id="yong_nian_total_station_price">0</span> <span id="yong_nian_total_station_price_unit">元</span></span></div>
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div id="x_customer" class="chart_box" title="" data-toggle="tooltip" data-placement="top">
+                                                                    <div class="numzhi" id="yong_nian_total_station">
+                                                                        0
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-3 col-sm-3 brief-item btn-dialog">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title">累计用电 (<span id="yong_zong_total_station_unit">kWh</span>) <small>
+                                                                        <span style="padding:0px;"></span>
+                                                                    </small>
+                                                                </div>
+                                                                <div class="number"><span class="unit">累计费用 <span id="yong_zong_total_station_price">0</span> <span id="yong_zong_total_station_price_unit">元</span></span></div>
+
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div id="x_customer" class="chart_box" title="" data-toggle="tooltip" data-placement="top">
+                                                                    <div class="numzhi" id="yong_zong_total_station">
+                                                                        0
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="col-sm-12 brief-dig-box">
+                                                <div class="col-xs-12 col-sm-12 brief-box" style="padding-top:10px; ">
+
+                                                    <div class="col-xs-3 col-sm-3 brief-item-25 btn-dialog" style="width: calc(25% - 16px);">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <i class="fa fa-battery-2 text-green" style="font-size: 80px;margin-right:4px;text-align: center;width: 100%;"></i>
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title" style="font-size: 14px;font-weight: 800;">发电功率</div>
+                                                                <div class="number shuunit"><span class="unit"><span id="ss_gl">0</span> <span id="ss_gl_unit">Kw</span></span></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-xs-3 col-sm-3 brief-item-25 btn-dialog" style="width: calc(25% - 16px);">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <i class="fa fa-tree text-green" style="font-size: 80px;margin-right:4px;text-align: center;width: 100%;"></i>
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title" style="font-size: 14px;font-weight: 800;">等效植树</div>
+                                                                <div class="number shuunit"><span class="unit"><span id="rijian_total_station_price">0</span> <span id="rijiang_total_station_price_unit">棵</span></span></span></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-xs-3 col-sm-3 brief-item-25 btn-dialog" style="width: calc(25% - 16px);">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <i class="fa fa-life-saver text-green" style="font-size: 80px;margin-right:4px;text-align: center;width: 100%;"></i>
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title" style="font-size: 14px;font-weight: 800;">节约标准煤</div>
+                                                                <div class="number shuunit"><span class="unit"><span id="rijie_total_station">0</span> <span id="rijie_total_station_unit">t</span></span></span></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-xs-3 col-sm-3 brief-item-25 btn-dialog" style="width: calc(25% - 16px);">
+                                                        <div class="panel">
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <i class="fa fa-bitbucket text-green" style="font-size: 80px;margin-right:4px;text-align: center;width: 100%;"></i>
+                                                            </div>
+                                                            <div class="col-xs-6 col-sm-6">
+                                                                <div class="title" style="font-size: 14px;font-weight: 800;">减少碳排放</div>
+                                                                <div class="number shuunit"><span class="unit"><span id="rijian_total_station">0</span> <span id="rijian_total_station_unit">t</span></span></span></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="col-sm-6 brief-dig-box">
+                                                <div class="col-xs-12 col-sm-12 brief-box">
+                                                    <div class="col-xs-12 col-sm-12 brief-title">
+                                                        <h4><i class="fa fa-server"></i>站点信息</h4>
+                                                    </div>
+
+                                                    <div class="col-xs-12 col-sm-12 brief-item btn-dialog" style="height: 400px;width:100%;">
+                                                        <div class="col-xs-12 col-sm-12">
+                                                            <div class="col-xs-12 tian">今日天气(更新时间：{$data.updateTime})</div>
+                                                            <div class="col-xs-4">
+                                                                <div class="col-xs-6 tianqi"><i class="fa fa-cloud"></i></div>
+                                                                <div class="col-xs-6">
+                                                                    <div>天气</div>
+                                                                    <div>{$data.daily.0.textDay}</div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-xs-4">
+                                                                <div class="col-xs-6 tianqi"><i class="fa fa-thermometer"></i></div>
+                                                                <div class="col-xs-6">
+                                                                    <div>温度</div>
+                                                                    <div>{$data.daily.0.tempMin}°C-{$data.daily.0.tempMax}°C</div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-xs-4">
+                                                                <div class="col-xs-6 tianqi"><i class="fa fa-sun-o"></i></div>
+                                                                <div class="col-xs-6">
+                                                                    <div>日出日落</div>
+                                                                    <div>{$data.daily.0.sunrise}~{$data.daily.0.sunset}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-xs-12">
+                                                            <div class="col-xs-6"><img src="/assets/img/logo.png"></div>
+                                                            <div class="col-xs-6 zhandian">
+                                                                <div class="col-xs-12">
+                                                                    站点名称： {$row.name}
+                                                                </div>
+                                                                <div class="col-xs-12">
+                                                                    站点地址：{$row.site_address}
+                                                                </div>
+                                                                <div class="col-xs-12">
+                                                                    容量/功率： {$row.rated_power_generation}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="col-sm-6 brief-dig-box">
+                                                <form id="edit-form" class="form-horizontal" role="form" data-toggle="validator" method="POST" action="">
+                                                    <div class="col-xs-12 col-sm-12 brief-box">
+                                                        <div class="col-xs-12 col-sm-12" style="display: flex; align-items: center; justify-content: space-between;">
+															<div class="brief-title" style="margin-bottom:0;">
+																<h4 style="margin:0;"><i class="fa fa-server"></i> 功率/电量</h4>
+															</div>
+															<div style="display: flex; gap: 4px;">
+																<button type="button" class="btn btn-sm btn-info type-switch-btn active" data-type="dianlianginfo">日发电量</button>
+																<button type="button" class="btn btn-sm btn-default type-switch-btn" data-type="gonglvinfo">功率</button>
+															</div>
+														</div>														
+														<div class="dianlianginfo">
+															<div class="col-sm-12 brief-item btn-dialog" style="height: 400px;width:100%;">
+																<div class="col-sm-12 gonglv">
+																	<div class="col-sm-4 rifa">
+																		<div class="col-sm-12">
+																			<span id="ri_total_station1">0</span> <span id="ri_total_station_unit1">kW</span>
+																		</div>
+																		<div class="col-sm-12">
+																		日发电量
+																		</div>
+																	</div>
+																	<div class="col-sm-4 rifa">
+																		<div class="col-sm-12">
+																			<span id="ri_total_station_price1">0</span> <span id="ri_total_station_price_unit1">元</span>
+																		</div>
+																		<div class="col-sm-12">
+																		日收益
+																		</div>
+																	</div>
+																	<div class="col-sm-4 rifa">
+																		<div class="col-sm-12">
+																			<span id="ri_total_station_time">0</span> h
+																		</div>
+																		<div class="col-sm-12">
+																		日满发小时数
+																		</div>
+																	</div>
+																</div>
+																<div class="col-sm-6">
+																	<!-- 日输入框 -->
+																	<div class="form-group" data-time-type="day">
+																		<input id="c-operation_time-day" class="form-control datetimepicker" data-date-format="YYYY-MM-DD"
+																			data-use-current="true" name="row[operation_time]" type="text"
+																			value="<?php echo date('Y-m-d'); ?>">
+																	</div>
+																	<!-- 月输入框 -->
+																	<div class="form-group" data-time-type="month">
+																		<input id="c-operation_time-month" class="form-control datetimepicker" data-date-format="YYYY-MM"
+																			data-use-current="true" name="row[operation_time]" type="text"
+																			value="<?php echo date('Y-m'); ?>">
+																	</div>
+																	<!-- 年输入框 -->
+																	<div class="form-group" data-time-type="year">
+																		<input id="c-operation_time-year" class="form-control datetimepicker" data-date-format="YYYY"
+																			data-use-current="true" name="row[operation_time]" type="text"
+																			value="<?php echo date('Y'); ?>">
+																	</div>
+																</div>
+																<div class="col-sm-6">
+																	<div class="form-group">
+																		<a class="btn btn-primary active-btn" href="javascript:;" data-time-type="day" style="width: 30%;">日</a>
+																		<a class="btn btn-primary" href="javascript:;" data-time-type="month" style="width: 30%;">月</a>
+																		<a class="btn btn-primary" href="javascript:;" data-time-type="year" style="width: 30%;">年</a>
+																	</div>
+																</div>
+																<div class="col-sm-12" style="height: 280px;padding: 0;">
+																	<div class="chart tab-pane active" id="gonglv-chart" style="position: relative; height: 100%;"></div>
+																</div>
+															</div>		
+														</div>							
+														<div class="gonglvinfo">
+															<div class="col-sm-12">
+																<!-- 日输入框 -->
+																<div class="form-group" data-time="gonglv">
+																	<input id="c-operation_time-gonglv" class="form-control datetimepicker" data-date-format="YYYY-MM-DD"
+																		data-use-current="true" name="row[operation_time]" type="text"
+																		value="<?php echo date('Y-m-d'); ?>">
+																</div>
+															</div>
+															<div class="col-sm-12" style="height: 340px;padding: 0;">
+																<div class="chart tab-pane active" id="gonglv1-chart" style="position: relative; height: 100%;"></div>
+															</div>
+														</div>
+														
+														
+                                                    </div>
+                                                </form>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-sm-3 brief-box">
+                                            
+                                            <div class="col-sm-12">
+                                                <div class="col-xs-12 col-sm-12 brief-title">
+                                                    <h4><i class="fa fa-server"></i>告警分布</h4>
+                                                </div>
+                                                <div class="col-sm-12" style="height: 280px;padding: 0;">
+                                                    <div class="chart tab-pane active" id="gaojing-chart" style="position: relative; height: 100%;"></div>
+                                                </div>
+                                                <div class="col-sm-12" style="height: 100px;">
+                                                    <div class="chart tab-pane active" id="jinri-chart" style="position: relative; height: 100%;"></div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-12">
+                                                <div class="col-xs-12 col-sm-12 brief-title">
+                                                    <h4><i class="fa fa-server"></i>实时告警</h4>
+                                                    <span class="circle yellow"></span>一般
+                                                    <span class="circle orange"></span>紧急
+                                                    <span class="circle red"></span>严重
+                                                </div>
+
+                                                <div class="scroll-list" id="scrollList">
+                                                    <ul id="alertList">
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div role="tabpanel" class="tab-pane fade panel-body form-horizontal" id="basic">
+                                        <div class="col-sm-12">
+                                            <div class="col-md-3 brief-item-25">
+                                                <div class="panel-default brief-box">
+                                                    <div class="col-xs-12 col-sm-12 brief-title">
+                                                        <h4><i class="fa fa-server"></i> 发电接入</h4>
+                                                    </div>
+                                                    <div class="col-sm-12 allcol">
+                                                        <div class="col">
+                                                            <div>逆变器</div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>总数</div>
+                                                            <div>{$nibian}</div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>在线</div>
+                                                            <div>{$nibian}</div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>离线</div>
+                                                            <div>0</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 brief-item-25">
+                                                <div class="panel-default brief-box">
+                                                    <div class="col-xs-12 col-sm-12 brief-title">
+                                                        <h4><i class="fa fa-server"></i> 用电接入</h4>
+                                                    </div>
+                                                    <div class="col-md-12 allcol">
+                                                        <div class="col">
+                                                            <div>高压柜</div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>总数</div>
+                                                            <div>{$gaoya}</div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>在线</div>
+                                                            <div>{$gaoya}</div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>离线</div>
+                                                            <div>0</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 brief-item-25">
+                                                <div class="panel-default brief-box">
+                                                    <div class="col-xs-12 col-sm-12 brief-title">
+                                                        <h4><i class="fa fa-server"></i> 发用电接入</h4>
+                                                    </div>
+                                                    <div class="col-md-12 allcol">
+                                                        <div class="col">
+                                                            
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>总数</div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>在线</div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>离线</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 brief-item-25">
+                                                <div class="panel-default brief-box">
+                                                    <div class="col-xs-12 col-sm-12 brief-title">
+                                                        <h4><i class="fa fa-server"></i> 其他</h4>
+                                                    </div>
+                                                    <div class="col-md-12 allcol">
+                                                        <div class="col">
+                                                            气象仪
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>总数</div>
+                                                            <div>{$qixiangyi}</div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>在线</div>
+                                                            <div>{$qixiangyi}</div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div>离线</div>
+                                                            <div>0</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12">
+
+                                            <div class="panel-body">
+                                                <div id="myTabContent" class="tab-content">
+                                                    <div class="tab-pane fade active in" id="one">
+                                                        <div class="widget-body no-padding">
+                                                            <div id="toolbar_records" class="toolbar">
+                                                                <a href="javascript:;" class="btn btn-primary btn-refresh" title="{:__('Refresh')}" ><i class="fa fa-refresh"></i> </a>
+                                                            </div>
+                                                            <table id="table" class="table table-striped table-bordered table-hover table-nowrap"
+                                                                   data-operate-edit="{:$auth->check('station/edit')}"
+                                                                   data-operate-del="{:$auth->check('station/del')}"
+                                                                   width="100%">
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    <div role="tabpanel" class="tab-pane fade panel-body" id="contacts">
+                                        <div class="col-sm-12 brief-dig-box">
+											<div class="col-xs-12 col-sm-12 brief-box">
+												<div class="col-xs-12 col-sm-12" style="display: flex; align-items: center; justify-content: space-between;">
+													<div class="brief-title" style="margin-bottom:0;">
+														<h4 style="margin:0;"><i class="fa fa-server"></i> 功率/电量</h4>
+													</div>
+													<div style="display: flex; gap: 4px;">
+														<button type="button" class="btn btn-sm btn-info1 type-switch-btn1 active" data-type="dianlianginfo1">日发电量</button>
+														<button type="button" class="btn btn-sm btn-default1 type-switch-btn1" data-type="gonglvinfo1">功率</button>
+													</div>
+												</div>	
+													
+																					
+												<div class="dianlianginfo1">
+                                                    <div class="col-sm-12 brief-item btn-dialog" style="height: 400px;width:100%;">
+                                                        <div class="col-sm-6 gonglv">
+                                                            <div class="col-sm-4 rifa">
+																<div class="col-sm-12">
+																	<span id="ri_total_station2">0</span> <span id="ri_total_station_unit2">kW</span>
+																</div>
+																<div class="col-sm-12">
+																日发电量
+																</div>
+															</div>
+															<div class="col-sm-4 rifa">
+																<div class="col-sm-12">
+																	<span id="ri_total_station_price2">0</span> <span id="ri_total_station_price_unit2">元</span>
+																</div>
+																<div class="col-sm-12">
+																日收益
+																</div>
+															</div>
+															<div class="col-sm-4 rifa">
+																<div class="col-sm-12">
+																	<span id="ri_total_station_time2">0</span> <span id="ri_total_station_time_unit2">h</span>
+																</div>
+																<div class="col-sm-12">
+																日满发小时数
+																</div>
+															</div>
+                                                        </div>
+                                                        <div class="col-sm-3 shijian">
+                                                            <!-- 日输入框 -->
+                                                            <div class="form-group" data-time-type1="day">
+                                                                <input id="c-operation_time-day1" class="form-control datetimepicker" data-date-format="YYYY-MM-DD"
+                                                                    data-use-current="true" name="row[operation_time1]" type="text"
+                                                                    value="<?php echo date('Y-m-d'); ?>">
+                                                            </div>
+                                                            <!-- 月输入框 -->
+                                                            <div class="form-group" data-time-type1="month">
+                                                                <input id="c-operation_time-month1" class="form-control datetimepicker" data-date-format="YYYY-MM"
+                                                                    data-use-current="true" name="row[operation_time]" type="text"
+                                                                    value="<?php echo date('Y-m'); ?>">
+                                                            </div>
+                                                            <!-- 年输入框 -->
+                                                            <div class="form-group" data-time-type1="year">
+                                                                <input id="c-operation_time-year1" class="form-control datetimepicker" data-date-format="YYYY"
+                                                                    data-use-current="true" name="row[operation_time]" type="text"
+                                                                    value="<?php echo date('Y'); ?>">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-3 shijian">
+                                                            <div class="form-group">
+                                                                <a class="btn btn-primary active-btn" href="javascript:;" data-time-type1="day" style="width: 30%;">日</a>
+                                                                <a class="btn btn-primary" href="javascript:;" data-time-type1="month" style="width: 30%;">月</a>
+                                                                <a class="btn btn-primary" href="javascript:;" data-time-type1="year" style="width: 30%;">年</a>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-12" style="height: 320px;">
+                                                            <div class="chart tab-pane active" id="biggonglv-chart" style="position: relative; height: 100%;"></div>
+                                                        </div>
+
+                                                    </div>
+                                                    <div class="col-sm-12" style="height: 320px;">
+                                                        <div id="toolbar_time" class="toolbar">
+                                                            <a href="javascript:;" class="btn btn-primary btn-refresh" title="{:__('Refresh')}" ><i class="fa fa-refresh"></i> </a>
+															
+                                                        </div>
+                                                        <table id="time-table" class="table table-striped table-bordered table-hover table-nowrap"
+                                                               data-operate-edit="{:$auth->check('station/edit')}"
+                                                               data-operate-del="{:$auth->check('station/del')}"
+                                                               data-pagination="false"
+                                                               width="100%" height="300px;">
+                                                        </table>
+                                                    </div>
+                                                </div>						
+												<div class="gonglvinfo1">
+													<div class="col-sm-12">
+														<!-- 日输入框 -->
+														<div class="form-group" data-time="gonglv">
+															<input id="c-operation_time-gonglv1" class="form-control datetimepicker" data-date-format="YYYY-MM-DD"
+																data-use-current="true" name="row[operation_time]" type="text"
+																value="<?php echo date('Y-m-d'); ?>">
+														</div>
+													</div>
+													<div class="col-sm-12" style="height: 340px;padding: 0;">
+														<div class="chart tab-pane active" id="biggonglv1-chart" style="position: relative; height: 100%;"></div>
+													</div>
+												</div>
+												
+											</div>
+                                        </div>
+                                    </div>
+                                    <div role="tabpanel" class="tab-pane fade panel-body" id="settings7">
+                                        <div class="row">
+                                            <div class="col-sm-3 col-xs-6">
+                                                <div class="sm-st clearfix">
+                                                    <span class="sm-st-icon st-red"><i class="fa fa-users"></i></span>
+                                                    <div class="sm-st-info">
+                                                        <span>{$unhandled_count}</span>
+                                                        未处理                            
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3 col-xs-6">
+                                                <div class="sm-st clearfix">
+                                                    <span class="sm-st-icon st-violet"><i class="fa fa-magic"></i></span>
+                                                    <div class="sm-st-info">
+                                                        <span>{$recovered_count}</span>
+                                                        已恢复                            
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3 col-xs-6">
+                                                <div class="sm-st clearfix">
+                                                    <span class="sm-st-icon st-blue"><i class="fa fa-leaf"></i></span>
+                                                    <div class="sm-st-info">
+                                                        <span>{$today_alarm_count}</span>
+                                                        当日告警                            
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3 col-xs-6">
+                                                <div class="sm-st clearfix">
+                                                    <span class="sm-st-icon st-green"><i class="fa fa-user"></i></span>
+                                                    <div class="sm-st-info">
+                                                        <span>{$month_alarm_count}</span>
+                                                        当月告警                            
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12" style="min-height: 320px;">
+                                                <div id="toolbar_jinggao" class="toolbar">
+                                                    <a href="javascript:;" class="btn btn-primary btn-refresh" title="{:__('Refresh')}" ><i class="fa fa-refresh"></i> </a>
+                                                </div>
+                                                <table id="jinggao-table" class="table table-striped table-bordered table-hover table-nowrap"
+                                                       data-operate-edit="{:$auth->check('station/edit')}"
+                                                       data-operate-del="{:$auth->check('station/del')}"
+                                                       width="100%">
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div role="tabpanel" class="tab-pane fade panel-body" id="guzhang">
+                                        <div class="row">
+                                            <div class="col-sm-3 col-xs-6">
+                                                <div class="sm-st clearfix">
+                                                    <span class="sm-st-icon st-red"><i class="fa fa-users"></i></span>
+                                                    <div class="sm-st-info">
+                                                        <span>{$fault_unhandled_count}</span>
+                                                        未处理                            
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3 col-xs-6">
+                                                <div class="sm-st clearfix">
+                                                    <span class="sm-st-icon st-violet"><i class="fa fa-magic"></i></span>
+                                                    <div class="sm-st-info">
+                                                        <span>{$fault_recovered_count}</span>
+                                                        已恢复                            
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3 col-xs-6">
+                                                <div class="sm-st clearfix">
+                                                    <span class="sm-st-icon st-blue"><i class="fa fa-leaf"></i></span>
+                                                    <div class="sm-st-info">
+                                                        <span>{$fault_today_alarm_count}</span>
+                                                        当日故障                           
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3 col-xs-6">
+                                                <div class="sm-st clearfix">
+                                                    <span class="sm-st-icon st-green"><i class="fa fa-user"></i></span>
+                                                    <div class="sm-st-info">
+                                                        <span>{$fault_month_alarm_count}</span>
+                                                        当月故障                            
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12" style="min-height: 320px;">
+                                                <div id="toolbar_guzhang" class="toolbar">
+                                                    <a href="javascript:;" class="btn btn-primary btn-refresh" title="{:__('Refresh')}" ><i class="fa fa-refresh"></i> </a>
+                                                </div>
+                                                <table id="guzhang-table" class="table table-striped table-bordered table-hover table-nowrap"
+                                                       data-operate-edit="{:$auth->check('station/edit')}"
+                                                       data-operate-del="{:$auth->check('station/del')}"
+                                                       width="100%">
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div role="tabpanel" class="tab-pane fade panel-body" id="drawing">
+                                        <div class="row">
+                                            <div class="col-sm-12" style="min-height: 320px;">
+                                                <div id="toolbar_drawing" class="toolbar">
+                                                    <a href="javascript:;" class="btn btn-primary btn-refresh" title="{:__('Refresh')}" ><i class="fa fa-refresh"></i> </a>
+													<a href="javascript:;" class="btn btn-success btn-add {:$auth->check('drawing/add')?'':'hide'}" title="{:__('Add')}" ><i class="fa fa-plus"></i> {:__('Add')}</a>
+													<a href="javascript:;" class="btn btn-success btn-edit btn-disabled disabled {:$auth->check('drawing/edit')?'':'hide'}" title="{:__('Edit')}" ><i class="fa fa-pencil"></i> {:__('Edit')}</a>
+													<a href="javascript:;" class="btn btn-danger btn-del btn-disabled disabled {:$auth->check('drawing/del')?'':'hide'}" title="{:__('Delete')}" ><i class="fa fa-trash"></i> {:__('Delete')}</a>
+                                                </div>
+                                                <table id="drawing-table" class="table table-striped table-bordered table-hover table-nowrap"
+                                                       data-operate-edit="{:$auth->check('station/edit')}"
+                                                       data-operate-del="{:$auth->check('station/del')}"
+                                                       width="100%">
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div role="tabpanel" class="tab-pane fade panel-body" id="quote">
+                                        <div id="svgContainer" class="w-1/2 h-1/2 border border-gray-300 overflow-hidden relative">
+                                            {$row.svg}
+                                        </div>
+                                    </div>
+
+                                    <div role="tabpanel" class="tab-pane fade panel-body" id="product">
+                                        <div class="container-fluid">
+                                            <div class="row">
+                                                <!-- 视频播放区域 -->
+                                                <div class="col-sm-9">
+                                                    <div id="video-container"></div>
+                                                </div>
+                                                <!-- 视频列表区域 -->
+                                                <div class="col-sm-3" style="background: #fff;">
+                                                    <div id="toolbar_zhibo" class="toolbar">
+                                                        <a href="javascript:;" class="btn btn-primary btn-refresh" title="{:__('Refresh')}">
+                                                            <i class="fa fa-refresh"></i>
+                                                        </a>
+                                                        <a href="javascript:;" class="btn btn-success" id="openOneBtn">
+                                                            <i class="fa fa-stop"></i>
+                                                        </a>
+                                                        <a href="javascript:;" class="btn btn-success" id="openFourBtn">
+                                                            <i class="fa fa-th-large"></i>
+                                                        </a>
+                                                        <a href="javascript:;" class="btn btn-success" id="openNineBtn">
+                                                            <i class="fa fa-th"></i>
+                                                        </a>
+                                                    </div>
+                                                    <table id="zhibo-table" class="table table-striped table-bordered table-hover table-nowrap">
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+						</form>
+						
+						
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+</script>
+
+<script>
+    // 获取各 DOM 元素
+    const svgContainer = document.getElementById("svgContainer");
+    const mySvg = document.getElementById("mySvg");
+    const resetBtn = document.getElementById("resetBtn");
+
+    // 初始参数
+    const INIT_SCALE = 0.65;
+    const MIN_SCALE = 0.1;
+    const MAX_SCALE = 20;
+
+    const VIEWBOX_WIDTH = 1920;
+    const VIEWBOX_HEIGHT = 1080;
+
+    // 当前视图参数（缩放、平移）
+    let currentScale = INIT_SCALE;
+    let offsetX = 0; // 像素坐标下的平移
+    let offsetY = 0;
+
+    // 拖拽相关
+    let isDragging = false;
+    let startMouseX = 0;
+    let startMouseY = 0;
+    let startOffsetX = 0;
+    let startOffsetY = 0;
+
+    // 更新 viewBox
+    function updateViewBox() {
+        // 视图大小 & 缩放变换后范围
+        const scaledWidth = VIEWBOX_WIDTH / currentScale;
+        const scaledHeight = VIEWBOX_HEIGHT / currentScale;
+
+        // 将 offsetX, offsetY 转换为 viewBox 坐标左上角
+        const viewX = -offsetX / currentScale;
+        const viewY = -offsetY / currentScale;
+
+        mySvg.setAttribute(
+            "viewBox",
+            `${viewX} ${viewY} ${scaledWidth} ${scaledHeight}`
+        );
+    }
+
+    // 获取鼠标在 SVG 容器内的相对坐标
+    function getRelativeCoords(event) {
+        const rect = svgContainer.getBoundingClientRect();
+        // clientX, clientY 相对于可视区域 (viewport)
+        // 减去容器顶部和左侧，可得到相对容器的偏移
+        return {
+            x: event.clientX - rect.left,
+            y: event.clientY - rect.top
+        };
+    }
+
+    // 滚轮事件，以鼠标位置为中心缩放
+    svgContainer.addEventListener("wheel", (e) => {
+        e.preventDefault();
+
+        // 计算滚轮方向
+        const zoomIntensity = 0.1;
+        const delta = e.deltaY < 0 ? 1 + zoomIntensity : 1 - zoomIntensity;
+
+        const oldScale = currentScale;
+        const newScale = oldScale * delta;
+
+        if (newScale < MIN_SCALE || newScale > MAX_SCALE) {
+            return; // 超过限制，不再缩放
+        }
+
+        // 获取鼠标相对坐标
+        const { x, y } = getRelativeCoords(e);
+
+        // 此时 (x, y) 为鼠标相对于容器左上角的坐标
+        // step1: 计算放缩中心在 viewBox 中的坐标
+        // 先把当前 offsetX, offsetY + mousePos => viewBox scale
+        // 像素坐标 -> viewBox 坐标
+        const viewBoxMouseX = (x - offsetX) / oldScale;
+        const viewBoxMouseY = (y - offsetY) / oldScale;
+
+        // step2: 更新当前缩放
+        currentScale = newScale;
+
+        // step3: 计算新的 offset 以保证被缩放后的图依然以网格中心点为基础
+        // (x - offsetX) / oldScale = (xNew - offsetXNew ) / newScale
+        // 使得鼠标看到的点不跑
+        offsetX = x - viewBoxMouseX * currentScale;
+        offsetY = y - viewBoxMouseY * currentScale;
+
+        updateViewBox();
+    });
+
+    // 鼠标按下准备拖拽
+    mySvg.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        startMouseX = e.clientX;
+        startMouseY = e.clientY;
+        startOffsetX = offsetX;
+        startOffsetY = offsetY;
+        mySvg.classList.remove("cursor-grab");
+        mySvg.classList.add("cursor-grabbing");
+    });
+
+    // 鼠标移动处理拖拽
+    window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+
+        offsetX = startOffsetX + (e.clientX - startMouseX);
+        offsetY = startOffsetY + (e.clientY - startMouseY);
+
+        updateViewBox();
+    });
+
+    // 鼠标抬起结束拖拽
+    window.addEventListener("mouseup", () => {
+        isDragging = false;
+        mySvg.classList.remove("cursor-grabbing");
+        mySvg.classList.add("cursor-grab");
+    });
+
+    // 初始化
+    updateViewBox();
+</script>
+<script>
+window.parent.postMessage({ action: "ready" }, "*");
+
+    window.console = new Proxy(console, {
+        get(target, prop) {
+            if (['log', 'warn', 'error'].includes(prop)) {
+                return new Proxy(target[prop], {
+                    apply(fn, thisArg, args) {
+                        fn.apply(thisArg, args);
+                        window.parent.postMessage({
+                            action: 'console',
+                            type: prop,
+                            args: args.map((arg) => {
+                                try {
+                                    return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+                                } catch (e) {
+                                    return arg;
+                                }
+                            })
+                        }, '*');
+                    }
+                });
+            }
+            return target[prop];
+        }
+    });
+</script>

@@ -1,0 +1,183 @@
+{block name="content"}
+<style>
+.alarm-card {
+  background: #fff;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  box-shadow: 0 1px 10px rgba(44,88,150,0.07);
+  padding: 13px 13px 10px 15px;
+  position: relative;
+  font-size: 15px;
+}
+.alarm-row1, .alarm-row3 {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.alarm-row1-tit {
+  flex: 1; font-weight: 600; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.alarm-row1-tags {
+  flex: none; margin-left: 12px;
+}
+.alarm-row1-tags .label { margin-left: 3px;}
+.alarm-row2 {
+  color: #555; margin: 3px 0 2px 0; font-size: 14px;
+  word-break: break-all; white-space: normal;
+}
+.alarm-row3 .text-muted {
+  flex: 1; font-size: 13px; color: #aaa;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.alarm-opbtns button, .alarm-opbtns .btn {
+  margin-left: 8px; min-width: 60px;
+}
+.btn-gray[disabled], .btn-gray.disabled, .btn-gray{
+  background: #e4e5e9; color: #bbb; border: 1px solid #e4e5e9;
+  cursor: not-allowed;
+}
+@media (max-width:600px){
+  .alarm-card {font-size:14px; padding:10px 7px 8px 7px;}
+  .alarm-row2{font-size:13px;}
+}
+.alarmlist,.panel{
+	margin: 15px;
+}
+.pagination > li > a, .pagination > li > span{}
+</style>
+
+<!-- 筛选表单 -->
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <form class="form-inline" method="get" action="">
+            <div class="form-group">
+                <label>级别：</label>
+                <select name="level" class="form-control">
+                    <option value="0" {if !$param.level}selected{/if}>全部</option>
+                    <option value="1" {if $param.level==1}selected{/if}>一般</option>
+                    <option value="2" {if $param.level==2}selected{/if}>紧急</option>
+                    <option value="3" {if $param.level==3}selected{/if}>严重</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>状态：</label>
+                <select name="state" class="form-control">
+                    <option value="" {if $param.state==''}selected{/if}>全部</option>
+                    <option value="未处理" {if $param.state=='未处理'}selected{/if}>未处理</option>
+                    <option value="已处理" {if $param.state=='已处理'}selected{/if}>已处理</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="margin-left:10px;"><i class="fa fa-search"></i> 查询</button>
+        </form>
+    </div>
+</div>
+
+<!-- 告警卡片列表 -->
+<div class="alarmlist">
+{foreach $list as $item}
+  <div class="alarm-card">
+    <!--第1行-->
+    <div class="alarm-row1">
+      <div class="alarm-row1-tit">
+        <span>{$item.station.name|default='-'}</span>
+        <i class="fa fa-angle-right"></i>
+        <span>{$item.device.device_name|default='-'}</span>
+      </div>
+      <div class="alarm-row1-tags">
+        {if $item.level==1}
+          <span class="label label-info">一般</span>
+        {elseif $item.level==2}
+          <span class="label label-warning">紧急</span>
+        {elseif $item.level==3}
+          <span class="label label-danger">严重</span>
+        {/if}
+        {if $item.state=='未处理'}
+          <!--<span class="label label-danger">未处理</span>-->
+        {else}
+          <!--<span class="label label-success">已处理</span>-->
+        {/if}
+      </div>
+    </div>
+    <!--第2行-->
+    <div class="alarm-row2"><b>告警描述：</b>{$item.describe}</div>
+    <!--第3行-->
+    <div class="alarm-row3">
+      <div class="text-muted">发生时间：{$item.add_time|datetime}</div>
+      <div class="alarm-opbtns">
+        <button class="btn btn-xs btn-default btn-detail" data-id="{$item.id}">
+          <i class="fa fa-eye"></i> 详情
+        </button>
+        {if $item.state=='未处理'}
+          <button class="btn btn-xs btn-danger btn-handle" data-id="{$item.id}">
+            <i class="fa fa-check-circle"></i> 立即处理
+          </button>
+        {else}
+          <button class="btn btn-xs btn-gray" disabled>
+            <i class="fa fa-check"></i> 已处理
+          </button>
+        {/if}
+      </div>
+    </div>
+  </div>
+{/foreach}
+</div>
+
+<!-- 分页 -->
+<div class="text-center">{$list->render()}</div>
+
+<!-- 详情Modal -->
+<div class="modal fade" tabindex="-1" role="dialog" id="alarmDetailModal">
+  <div class="modal-dialog" style="max-width:460px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">告警详情</span>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body" id="alarmModalBody"><!-- js填充 --></div>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/jquery-3.1.1.min.js"></script>
+<script>
+$(function(){
+  // 详情按钮AJAX拉取弹窗
+  $('.btn-detail').click(function(){
+    var id = $(this).data('id');
+    $('#alarmModalBody').html('<div class="text-center text-muted" style="padding:25px;">加载中...</div>');
+    $('#alarmDetailModal').modal('show');
+    $.get('{:url("user/alarm_detail")}',{id:id},function(res){
+      if(res.code==1){
+        var d = res.data, html = '';
+        html += '<p><b>ID：</b>' + d.id + '</p>';
+        html += '<p><b>站点名称：</b>' + (d.station || '-') + '</p>';
+        html += '<p><b>设备名称：</b>' + (d.device || '-') + '</p>';
+        html += '<p><b>发生时间：</b>' + d.add_time + '</p>';
+        html += '<p><b>级别：</b>';
+        if(d.level==1) html += '一般';
+        else if(d.level==2) html += '重要';
+        else if(d.level==3) html += '严重';
+        html += '</p>';
+        html += '<p><b>状态：</b>' + d.state + '</p>';
+        html += '<p><b>告警描述：</b><br>' + (d.describe || "-") + '</p>';
+        html += '<p><b>消失时间：</b>' + (d.end_time || '-') + '</p>';
+        html += '<p><b>运维公司：</b>' + (d.company || '-') + '</p>';
+        html += '<p><b>用户公司：</b>' + (d.user_company || '-') + '</p>';
+        $('#alarmModalBody').html(html);
+      }else{
+        $('#alarmModalBody').html('<div class="text-danger">'+(res.msg||'获取详情失败')+'</div>');
+      }
+    });
+  });
+
+  // 立即处理按钮
+  $(document).on('click','.btn-handle',function(){
+    var id = $(this).data('id'), $btn = $(this);
+    $btn.prop('disabled',true).text('处理中...');
+    $.post('{:url("user/updateAlarm")}',{ids:id},function(res){
+      if(res.code==1) location.reload();
+      else { alert(res.msg||'处理失败');  $btn.prop('disabled',false).text('立即处理'); }
+    });
+  });
+});
+</script>
+{/block}

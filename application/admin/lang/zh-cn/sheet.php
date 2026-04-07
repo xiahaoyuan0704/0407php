@@ -1,0 +1,30 @@
+<?php
+
+return [
+    'Station_id'                => '站点id',
+    'Name'                      => '计算单名称',
+    'Account_number'            => '发电户号',
+    'Cycle'                     => '结算周期',
+    'Asset_number1'             => '表资产号1',
+    'Asset_number2'             => '表资产号2',
+    'Z_peak'                    => '峰',
+    'Z_flat'                    => '平',
+    'Z_valley'                  => '谷',
+    'Z_assemble'                => '总',
+    'F_peak'                    => '峰（反）',
+    'F_flat'                    => '平（反）',
+    'F_valley'                  => '谷（反）',
+    'F_assemble'                => '总（反）',
+    'Meter_reader'              => '抄表人',
+    'Notes'                     => '备注',
+    'Yield_electricity_name'    => '发电方名称',
+    'Yield_electricity_bank'    => '发电方开户行',
+    'Yield_electricity_account' => '发电方帐号',
+    'Yield_electricity_person'  => '发电方负责人',
+    'Yield_electricity_time'    => '发电方确认时间',
+    'Use_electricity_name'      => '用电方名称',
+    'Use_electricity_person'    => '用电方负责人',
+    'Use_electricity_time'      => '用电方确认时间',
+    'Addtime'                   => '添加时间',
+    'Station.name'              => '站点名称'
+];

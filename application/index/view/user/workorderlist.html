@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>运维工单列表</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+    body{
+		background:#f7f9fb;
+		padding:12px;
+		padding-top:60px;
+	}
+    .wo-list{margin:0;}
+    .wo-item{
+        background:#fff;
+        border-radius:10px;
+        box-shadow:0 1px 5px #e3eaf4;
+        margin-bottom:13px;
+        padding:10px 12px 10px 38px;
+        position:relative;
+        font-size:15px;
+    }
+    .wo-item-checkbox{
+        position:absolute;
+        left:11px;top:13px;
+        width:18px;height:18px;
+    }
+    .wo-site{color:#1c305c;font-weight:600;word-break:break-all;}
+    .wo-type{color:#236ad7;font-weight:500;margin-top:2px;}
+    .wo-time-actions{
+        display:flex;
+        margin-top:4px;
+        font-size:13px;
+        align-items:center;
+        justify-content:space-between;
+    }
+    .wo-time{color:#99a2b9;}
+    .wo-actions a{
+        margin-left:15px;
+        text-decoration:none;
+        font-weight:500;
+        font-size:14px;
+        cursor:pointer;
+        transition:.15s;
+    }
+    .wo-actions .edit{color:#1876e8;}
+    .wo-actions .delete{color:#d93025;}
+    @media(max-width:600px){
+        .wo-item{font-size:14px;padding-left:33px;}
+        .wo-time-actions{font-size:12px;}
+        .wo-actions a{font-size:13px;}
+    }
+	.wo-toolbar2{
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		margin-bottom: 13px;
+		padding-left: 7px;
+	}
+	.wo-toolbar2 a{
+		font-weight: 500;
+		text-decoration: none;
+		font-size: 16px;
+		cursor: pointer;
+		transition:.15s;
+	}
+	.wo-toolbar2 .add,.wo-toolbar2 .edit{color:#1876e8;}
+	.wo-toolbar2 .del{color:#d93025;}
+	.wo-toolbar2 a[aria-disabled="true"]{opacity:.43;pointer-events:none;}
+	@media(max-width:600px){
+		.wo-toolbar2{font-size: 14px;}
+		.wo-toolbar2 a{font-size: 14px;}
+	}
+    </style>
+</head>
+<body>
+    <div class="wo-toolbar2">
+        <a class="add" id="btnAdd">添加</a>
+        <a class="edit" id="btnEdit" aria-disabled="true">修改</a>
+        <a class="del" id="btnDel" aria-disabled="true">删除</a>
+    </div>
+    <div class="wo-list" id="woList"></div>
+
+    <script src="/assets/js/jquery-3.1.1.min.js"></script>
+    <script>
+    // 获取URL参数
+    function getUrlParam(name){
+        var results = new RegExp('[?&]' + name + '=([^&#]*)').exec(window.location.href);
+        return results ? decodeURIComponent(results[1].replace(/\+/g,' ')) : null;
+    }
+    var ids = getUrlParam('ids') || '';
+    var selectedIds = [];
+
+    function renderList(list){
+        let html = '';
+        if(!list || !list.length){
+            html = '<div style="color:#9fa6b2;text-align:center;padding:40px 0 24px;">暂无工单数据</div>';
+            $('#woList').html(html);
+            return;
+        }
+        list.forEach(row=>{
+            let checked = selectedIds.indexOf(String(row.id))!==-1 ? 'checked' : '';
+            html += `<div class="wo-item" data-id="${row.id}">
+                <input type="checkbox" class="wo-item-checkbox" value="${row.id}" ${checked}>
+                <div class="wo-site">站点：${row.station?.name||'-'}</div>
+                <div class="wo-type">类型：${row.types?.name||'-'}</div>
+                <div class="wo-time-actions">
+                    <span class="wo-time">提交：${row.submit_time||'-'}</span>
+                    <span class="wo-actions">
+                        <a href="workorderlist_edit.html?ids=${row.id}" class="edit">编辑</a>
+                        <a href="javascript:;" class="delete" data-id="${row.id}">删除</a>
+                    </span>
+                </div>
+            </div>`;
+        });
+        $('#woList').html(html);
+    }
+
+    // 示例Ajax，可对接后端接口
+    function loadWorkorders(){
+        $('#woList').html('<div style="color:#aaa;padding:36px;text-align:center;">加载中...</div>');
+        $.getJSON('/index/user/workorderlist', {ids: ids, limit:50, offset:0}, function(res){
+            renderList(res && res.rows ? res.rows : []);
+            selectedIds = [];
+        });
+    }
+
+    $(function(){
+        loadWorkorders();
+        // 多选框
+        $('#woList').on('change','.wo-item-checkbox',function(){
+            var val = $(this).val();
+            if($(this).prop('checked')){
+                if(selectedIds.indexOf(val)===-1) selectedIds.push(val);
+            }else{
+                selectedIds = selectedIds.filter(id=>id!==val);
+            }
+        });
+        // 编辑/删除可绑定相应跳转与删除逻辑
+        $('#woList').on('click','.delete',function(){
+            var id = $(this).data('id');
+            if(!confirm('确定删除？')) return;
+            $.post('/user/workorderlist/del', {ids:id}, function(res){
+                if(res && (res.code===1||res.success)){
+                    loadWorkorders();
+                }else{
+                    alert(res.msg||'删除失败！');
+                }
+            },"json");
+        });
+		
+		function updateToolbarBtns(){
+			// 修改仅选一条可点、删除选一条或多条可点
+			$('#btnEdit').attr('aria-disabled', selectedIds.length!=1);
+			$('#btnDel').attr('aria-disabled', selectedIds.length==0);
+		}
+
+		// 多选框赋值后、任何选择变动后调用
+		$('#woList').on('change','.wo-item-checkbox',function(){
+			var val = $(this).val();
+			if($(this).prop('checked')){
+				if(selectedIds.indexOf(val)===-1) selectedIds.push(val);
+			}else{
+				selectedIds = selectedIds.filter(id=>id!==val);
+			}
+			updateToolbarBtns();
+		});
+
+		// 点添加
+		$('#btnAdd').click(function(){
+			window.location.href = 'workorderlist_add.html?type_id=' + encodeURIComponent(ids);
+		});
+		// 点编辑
+		$('#btnEdit').click(function(){
+			if(selectedIds.length!=1) return;
+			window.location.href = 'workorderlist_edit.html?ids=' + encodeURIComponent(selectedIds[0]);
+		});
+		// 点删除
+		$('#btnDel').click(function(){
+			if(selectedIds.length<1) return;
+			if(!confirm('确定要删除选中的工单吗？')) return;
+			$.post('/user/workorderlist/del', {ids:selectedIds.join(',')}, function(res){
+				if(res && (res.code===1||res.success)){
+					loadWorkorders();
+				}else{
+					alert(res.msg||'删除失败！');
+				}
+			},"json");
+		});
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<form id="add-form" class="form-horizontal" role="form" data-toggle="validator" method="POST" action="">
+
+    <div class="form-group">
+        <label class="control-label col-xs-12 col-sm-2">{:__('Point_id')}:</label>
+        <div class="col-xs-12 col-sm-8">
+            <input id="c-point_id" data-rule="required" class="form-control" name="row[point_id]" type="text" value="">
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="control-label col-xs-12 col-sm-2">{:__('Parameter_name')}:</label>
+        <div class="col-xs-12 col-sm-8">
+            <input id="c-parameter_name" class="form-control" name="row[parameter_name]" type="text">
+        </div>
+    </div>
+	<div class="form-group">
+        <label class="control-label col-xs-12 col-sm-2">{:__('Type')}:</label>
+        <div class="col-xs-12 col-sm-8">
+            <select id="c-type" class="form-control" name="row[type]" required>
+                <option value="3">遥信</option>
+                <option value="13">遥测</option>
+                <option value="15">遥脉</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="control-label col-xs-12 col-sm-2">{:__('Site_id')}:</label>
+        <div class="col-xs-12 col-sm-8">
+            <input id="c-site_id" data-rule="required" data-source="station/index" class="form-control selectpage" name="row[site_id]" type="text" value="{$ids}" disabled>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="control-label col-xs-12 col-sm-2">{:__('保存数据')}:</label>
+        <div class="col-xs-12 col-sm-8">
+            {:build_radios('row[is_realtime]', ['0'=>__('历史'), '1'=>__('实时(只保留最新值)')])}
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="control-label col-xs-12 col-sm-2">{:__('短信提醒')}:</label>
+        <div class="col-xs-12 col-sm-8">
+            {:build_radios('row[need_sms]', ['0'=>__('否'), '1'=>__('是')])}
+        </div>
+    </div>
+    <div class="form-group layer-footer">
+        <label class="control-label col-xs-12 col-sm-2"></label>
+        <div class="col-xs-12 col-sm-8">
+            <button type="submit" class="btn btn-primary btn-embossed disabled">{:__('OK')}</button>
+            <button type="reset" class="btn btn-default btn-embossed">{:__('Reset')}</button>
+        </div>
+    </div>
+</form>

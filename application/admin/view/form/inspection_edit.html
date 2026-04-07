@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+	<head>
+		<meta charset="UTF-8">
+		<title>光伏电站运维与巡检表单</title>
+		<!-- Tailwind CSS（开发环境使用） -->
+		<script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js/dist/html-docx.js"></script>
+		<style>
+			.text-sm {
+				font-size: 1.2rem;
+			}
+
+			body {
+				font-family: sans-serif;
+			}
+
+			#pdfContent { display: none; }
+			#pdfContent table {
+				width: 100%;
+				border-collapse: collapse;
+				table-layout: fixed;
+				/* 修复边框渲染问题，确保表格布局固定 */
+				border: 1px solid black;
+				/* 显式设置表格外边框 */
+			}
+
+			#pdfContent table,
+			#pdfContent th,
+			#pdfContent td {
+				border: 1px solid black;
+				/* 加强所有单元格边框，确保右边不缺失 */
+				padding: 8px;
+				box-sizing: border-box;
+				/* 防止padding导致边框溢出 */
+			}
+
+			#pdfContent th {
+				background-color: #f2f2f2;
+			}
+			.content{
+				padding:0px;
+			}
+			
+			/* 分页符支持多个表格页 */
+			.page-break { page-break-before: always; }
+		</style>
+	</head>
+
+	<body class="p-4">
+
+		<div class="max-w-2xl mx-auto bg-white rounded-lg shadow-md p-6">
+			<!-- 表2：光伏电站巡检记录表 -->
+			<form id="add-form" class="form-horizontal mb-8" role="form" data-toggle="validator" method="POST"
+				action="">
+				<table class="min-w-full border-collapse border border-gray-300 text-sm">
+					<!-- 第1行：项目名称2列 -->
+					<tr class="bg-gray-200">
+						<th colspan="4" class="border border-gray-300 py-2 px-2 text-center font-bold">
+							光伏电站巡检记录表
+						</th>
+					</tr>
+					<tr>
+						<th class="border border-gray-300 py-2 px-2 text-center w-1/5">项目名称：</th>
+						<td class="border border-gray-300 py-2 px-2" colspan="5">
+							<input id="c-station_id" data-rule="required" data-source="station/index"
+								class="form-control selectpage" name="data[station_id]" type="text"
+								value="{$row.station_id}">
+						</td>
+					</tr>
+					<!-- 第2行： 第一部分:光伏组件及固定支架检验 -->
+					<tr class="bg-gray-100">
+						<th colspan="4" class="border border-gray-300 py-2 px-2 text-left">
+							第一部分:光伏组件及固定支架检验
+						</th>
+					</tr>
+					<!-- 第3行： 序号、巡检项目、巡检标准、巡检记录 -->
+					<tr>
+						<th class="border border-gray-300 py-2 px-2 text-center">序号</th>
+						<th class="border border-gray-300 py-2 px-2 text-center">巡检项目</th>
+						<th class="border border-gray-300 py-2 px-2 text-center">巡检标准</th>
+						<th class="border border-gray-300 py-2 px-2 text-center">巡检记录</th>
+					</tr>
+					<!-- 第4行 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">1</td>
+						<td class="border border-gray-300 py-2 px-2">光伏组件</td>
+						<td class="border border-gray-300 py-2 px-2">组件是否松动</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="巡检记录" class="border p-1 w-full"
+								id="check1"
+								name="data[photovoltaic_components][1][loose]"
+								value="{$row.form_data.photovoltaic_components.1.loose}" />
+						</td>
+					</tr>
+					<!-- 第5行 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">2</td>
+						<td class="border border-gray-300 py-2 px-2">光伏组件</td>
+						<td class="border border-gray-300 py-2 px-2">无破损或明显变形</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="巡检记录" class="border p-1 w-full"
+								id="check2"
+								name="data[photovoltaic_components][2][damage]"
+								value="{$row.form_data.photovoltaic_components.2.damage}" />
+						</td>
+					</tr>
+					<!-- 第6行 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">3</td>
+						<td class="border border-gray-300 py-2 px-2">光伏组件</td>
+						<td class="border border-gray-300 py-2 px-2">组件有无灰尘及遮挡</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="巡检记录" class="border p-1 w-full"
+								id="check3"
+								name="data[photovoltaic_components][3][dust]"
+								value="{$row.form_data.photovoltaic_components.3.dust}" />
+						</td>
+					</tr>
+					<!-- 第7行 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">4</td>
+						<td class="border border-gray-300 py-2 px-2">固定支架</td>
+						<td class="border border-gray-300 py-2 px-2">支架是否牢固、可靠，螺丝是否松动</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="巡检记录" class="border p-1 w-full"
+								id="check4"
+								name="data[fixed_brackets][4][firmness]"
+								value="{$row.form_data.fixed_brackets.4.firmness}" />
+						</td>
+					</tr>
+					<!-- 第8行 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">5</td>
+						<td class="border border-gray-300 py-2 px-2">固定支架</td>
+						<td class="border border-gray-300 py-2 px-2">支架固定处屋面做防水处理是否存在老化</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="巡检记录" class="border p-1 w-full"
+								id="check5"
+								name="data[fixed_brackets][5][waterproof_aging]"
+								value="{$row.form_data.fixed_brackets.5.waterproof_aging}" />
+						</td>
+					</tr>
+					<!-- 第9行 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">6</td>
+						<td class="border border-gray-300 py-2 px-2">防腐检查</td>
+						<td class="border border-gray-300 py-2 px-2">防腐漆是否脱落</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="巡检记录" class="border p-1 w-full"
+								id="check6"
+								name="data[anti_corrosion][6][paint_peeling]"
+								value="{$row.form_data.anti_corrosion.6.paint_peeling}" />
+						</td>
+					</tr>
+
+					<!-- 第10行： 第二部分：线路检验 -->
+					<tr class="bg-gray-100">
+						<th colspan="4" class="border border-gray-300 py-2 px-2 text-left">
+							第二部分：线路检验
+						</th>
+					</tr>
+					<!-- 第11～14行：线路检验项目 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">1</td>
+						<td class="border border-gray-300 py-2 px-2">直流侧电缆</td>
+						<td class="border border-gray-300 py-2 px-2">电缆连接是否松动</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full"
+								id="check7" 
+								name="data[dc_cables][1][connection_loose]"
+								value="{$row.form_data.dc_cables.1.connection_loose}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">2</td>
+						<td class="border border-gray-300 py-2 px-2">直流侧电缆</td>
+						<td class="border border-gray-300 py-2 px-2">电缆是否老化、破皮</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check8"
+								name="data[dc_cables][2][aging_damage]"
+								value="{$row.form_data.dc_cables.2.aging_damage}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">3</td>
+						<td class="border border-gray-300 py-2 px-2">交流侧电缆</td>
+						<td class="border border-gray-300 py-2 px-2">电缆连接是否松动</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check9"
+								name="data[ac_cables][3][connection_loose]"
+								value="{$row.form_data.ac_cables.3.connection_loose}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">4</td>
+						<td class="border border-gray-300 py-2 px-2">交流侧电缆</td>
+						<td class="border border-gray-300 py-2 px-2">电缆是否老化、破皮</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check10"
+								name="data[ac_cables][4][aging_damage]"
+								value="{$row.form_data.ac_cables.4.aging_damage}" />
+						</td>
+					</tr>
+
+					<!-- 第15行：第三部分:交直流配电箱检验 -->
+					<tr class="bg-gray-100">
+						<th colspan="4" class="border border-gray-300 py-2 px-2 text-left">
+							第三部分:交直流配电箱检验
+						</th>
+					</tr>
+					<!-- 第16～19行 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">1</td>
+						<td class="border border-gray-300 py-2 px-2">外观检查</td>
+						<td class="border border-gray-300 py-2 px-2">外观无破损、箱体无明显变形</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check11"
+								name="data[ac_dc_box][1][appearance]"
+								value="{$row.form_data.ac_dc_box.1.appearance}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">2</td>
+						<td class="border border-gray-300 py-2 px-2">箱内检查</td>
+						<td class="border border-gray-300 py-2 px-2">箱内无碎屑或遗留物等</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check12"
+								name="data[ac_dc_box][2][interior]"
+								value="{$row.form_data.ac_dc_box.2.interior}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">3</td>
+						<td class="border border-gray-300 py-2 px-2">内部元器件</td>
+						<td class="border border-gray-300 py-2 px-2">元器件无松动、脱落</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check13"
+								name="data[ac_dc_box][3][components]"
+								value="{$row.form_data.ac_dc_box.3.components}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">4</td>
+						<td class="border border-gray-300 py-2 px-2">开关分合闸检查</td>
+						<td class="border border-gray-300 py-2 px-2">开关分合闸灵活可靠</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check14"
+								name="data[ac_dc_box][4][switch_operation]"
+								value="{$row.form_data.ac_dc_box.4.switch_operation}" />
+						</td>
+					</tr>
+
+					<!-- 第20行：第四部分：逆变器检验 -->
+					<tr class="bg-gray-100">
+						<th colspan="4" class="border border-gray-300 py-2 px-2 text-left">
+							第四部分：逆变器检验
+						</th>
+					</tr>
+					<!-- 第21～24行 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">1</td>
+						<td class="border border-gray-300 py-2 px-2">外观检查</td>
+						<td class="border border-gray-300 py-2 px-2">外观无划痕,柜体无明显变形</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check15"
+								name="data[inverter][1][appearance]"
+								value="{$row.form_data.inverter.1.appearance}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">2</td>
+						<td class="border border-gray-300 py-2 px-2">安装检查</td>
+						<td class="border border-gray-300 py-2 px-2">安装牢固、可靠</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check16"
+								name="data[inverter][2][installation]"
+								value="{$row.form_data.inverter.2.installation}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">3</td>
+						<td class="border border-gray-300 py-2 px-2">电气连接检查</td>
+						<td class="border border-gray-300 py-2 px-2">连接牢固,无松动</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check17"
+								name="data[inverter][3][electrical_connection]"
+								value="{$row.form_data.inverter.3.electrical_connection}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">4</td>
+						<td class="border border-gray-300 py-2 px-2">开关分合闸检查</td>
+						<td class="border border-gray-300 py-2 px-2">开关分合闸灵活可靠</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check18"
+								name="data[inverter][4][switch_operation]"
+								value="{$row.form_data.inverter.4.switch_operation}" />
+						</td>
+					</tr>
+					<!-- 第25~27行 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">5</td>
+						<td class="border border-gray-300 py-2 px-2">接地检查</td>
+						<td class="border border-gray-300 py-2 px-2">需有可靠接地</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check19"
+								name="data[inverter][5][grounding]"
+								value="{$row.form_data.inverter.5.grounding}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">6</td>
+						<td class="border border-gray-300 py-2 px-2">人机界面检查</td>
+						<td class="border border-gray-300 py-2 px-2">主要参数显示清晰明确</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" 
+								id="check20"
+								name="data[inverter][6][hmi_display]"
+								value="{$row.form_data.inverter.6.hmi_display}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">7</td>
+						<td class="border border-gray-300 py-2 px-2">人机界面检查</td>
+						<td class="border border-gray-300 py-2 px-2">按键操作正常</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full"  
+								id="check21"
+								name="data[inverter][7][hmi_operation]"
+								value="{$row.form_data.inverter.7.hmi_operation}" />
+						</td>
+					</tr>
+
+					<!-- 第28行：第五部分：并网检查 -->
+					<tr class="bg-gray-100">
+						<th colspan="4" class="border border-gray-300 py-2 px-2 text-left">
+							第五部分：并网检查
+						</th>
+					</tr>
+					<!-- 第29～34行 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">1</td>
+						<td class="border border-gray-300 py-2 px-2">逆变器并网检查</td>
+						<td class="border border-gray-300 py-2 px-2">直流输入路数</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check22"
+								name="data[grid_connection][1][dc_input_paths]"
+								value="{$row.form_data.grid_connection.1.dc_input_paths}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">2</td>
+						<td class="border border-gray-300 py-2 px-2">逆变器并网检查</td>
+						<td class="border border-gray-300 py-2 px-2">直流电压(V)</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check23"
+								name="data[grid_connection][2][dc_voltage]"
+								value="{$row.form_data.grid_connection.2.dc_voltage}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">3</td>
+						<td class="border border-gray-300 py-2 px-2">逆变器并网检查</td>
+						<td class="border border-gray-300 py-2 px-2">交流电压(V)</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check24"
+								name="data[grid_connection][3][ac_voltage]"
+								value="{$row.form_data.grid_connection.3.ac_voltage}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">4</td>
+						<td class="border border-gray-300 py-2 px-2">逆变器并网检查</td>
+						<td class="border border-gray-300 py-2 px-2">瞬时功率(W)</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check25"
+								name="data[grid_connection][4][instantaneous_power]"
+								value="{$row.form_data.grid_connection.4.instantaneous_power}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">5</td>
+						<td class="border border-gray-300 py-2 px-2">逆变器并网检查</td>
+						<td class="border border-gray-300 py-2 px-2">交流频率(Hz)</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check26"
+								name="data[grid_connection][5][ac_frequency]"
+								value="{$row.form_data.grid_connection.5.ac_frequency}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">6</td>
+						<td class="border border-gray-300 py-2 px-2">逆变器并网检查</td>
+						<td class="border border-gray-300 py-2 px-2">逆变器自动保护动作</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check27"
+								name="data[grid_connection][6][automatic_protection]"
+								value="{$row.form_data.grid_connection.6.automatic_protection}" />
+						</td>
+					</tr>
+					<!-- 第35～38行（汇流箱、防雷器等） -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">7</td>
+						<td class="border border-gray-300 py-2 px-2">汇流箱检查</td>
+						<td class="border border-gray-300 py-2 px-2">防雷器</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check28"
+								name="data[grid_connection][7][lightning_protector]"
+								value="{$row.form_data.grid_connection.7.lightning_protector}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">8</td>
+						<td class="border border-gray-300 py-2 px-2">汇流箱检查</td>
+						<td class="border border-gray-300 py-2 px-2">熔断器</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check29"
+								name="data[grid_connection][8][fuse]" value="{$row.form_data.grid_connection.8.fuse}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">9</td>
+						<td class="border border-gray-300 py-2 px-2">孤岛保护检查</td>
+						<td class="border border-gray-300 py-2 px-2">电网侧电源失电后能够快速可靠断开</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check30"
+								name="data[grid_connection][9][island_protection]"
+								value="{$row.form_data.grid_connection.9.island_protection}" />
+						</td>
+					</tr>
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">10</td>
+						<td class="border border-gray-300 py-2 px-2">调度通信检查</td>
+						<td class="border border-gray-300 py-2 px-2">数据传输是否正常，PC与逆变器是否连接</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check31"
+								name="data[grid_connection][10][dispatching_communication]"
+								value="{$row.form_data.grid_connection.10.dispatching_communication}" />
+						</td>
+					</tr>
+					<!-- 第39行：总发电量 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2 text-center">11</td>
+						<td class="border border-gray-300 py-2 px-2">总发电量</td>
+						<td class="border border-gray-300 py-2 px-2">记录并网至巡检日总发电量</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" placeholder="记录" class="border p-1 w-full"  
+								id="check32"
+								name="data[grid_connection][11][total_generation]"
+								value="{$row.form_data.grid_connection.11.total_generation}" />
+						</td>
+					</tr>
+					<!-- 第40行：巡检结论 -->
+					<tr>
+						<td colspan="4" class="border border-gray-300 py-2 px-2">
+							巡检结论：
+							<input type="text" placeholder="巡检结论" class="border p-1 w-full mt-1"
+								id="conclusion"
+								name="data[inspection_conclusion]" value="{$row.form_data.inspection_conclusion}" />
+						</td>
+					</tr>
+					<!-- 第41行：负责人、日期2列 -->
+					<tr>
+						<td class="border border-gray-300 py-2 px-2">负责人：</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input type="text" class="border p-1 w-full" name="data[person_in_charge]"
+								id="leader"
+								value="{$row.form_data.person_in_charge}" />
+						</td>
+						<td class="border border-gray-300 py-2 px-2">日期：</td>
+						<td class="border border-gray-300 py-2 px-2">
+							<input id="logDate" type="date" class="border p-1 w-full" name="data[log_date]"
+								value="{$row.form_data.log_date}" />
+						</td>
+					</tr>
+				</table>
+
+				<div class="mt-4">
+					<button type="submit"
+						class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">提交</button>
+					<button type="button" onclick="generatePDF()"
+						class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 mt-1">生成WORD</button>
+				</div>
+			</form>
+		</div>
+		<!-- 隐藏的PDF表格内容，完全还原图片结构 -->
+		<div id="pdfContent">
+			<table>
+				<tr>
+					<th colspan="4" style="font-size:28px; height:60px; text-align:center;">光伏电站巡检记录表</th>
+				</tr>
+				<tr>
+					<td colspan="4" class="left">项目名称：<span id="pdf-projectName"></span></td>
+				</tr>
+				<!-- ===== 第一部分 ===== -->
+				<tr>
+					<th colspan="4" style="text-align:left;">第一部分：光伏组件及固定支架检验</th>
+				</tr>
+				<tr>
+					<th style="width:40px;">序号</th>
+					<th>巡检项目</th>
+					<th>巡检标准</th>
+					<th colspan="1">巡检记录</th>
+				</tr>
+
+				<tr>
+					<td>1</td>
+					<td>光伏组件</td>
+					<td>组件是否松动</td>
+					<td colspan="1">
+						<span id="pdf-check1"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>光伏组件</td>
+					<td>无破损或明显变形</td>
+					<td colspan="1">
+						<span id="pdf-check2"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>光伏组件</td>
+					<td>组件有无灰尘及遮挡</td>
+					<td colspan="1">
+						<span id="pdf-check3"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>固定支架</td>
+					<td>支架是否牢固、可靠，螺丝是否松动</td>
+					<td colspan="1">
+						<span id="pdf-check4"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>5</td>
+					<td>固定支架</td>
+					<td>支架固定处屋面做防水处理是否存在老化</td>
+					<td colspan="1">
+						<span id="pdf-check5"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>6</td>
+					<td>防腐检查</td>
+					<td>防腐漆是否脱落</td>
+					<td colspan="1">
+						<span id="pdf-check6"></span>
+					</td>
+				</tr>
+				<!-- ===== 第二部分 ===== -->
+				<tr>
+					<th colspan="4" style="text-align:left;">第二部分：线路检验</th>
+				</tr>
+				<tr>
+					<th>序号</th>
+					<th>巡检项目</th>
+					<th>巡检标准</th>
+					<th colspan="1">巡检记录</th>
+				</tr>
+				<tr>
+					<td>1</td>
+					<td>直流侧电缆</td>
+					<td>电缆连接是否松动</td>
+					<td colspan="1">
+						<span id="pdf-check7"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>直流侧电缆</td>
+					<td>电缆是否老化、破皮</td>
+					<td colspan="1">
+						<span id="pdf-check8"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>交流侧电缆</td>
+					<td>电缆连接是否松动</td>
+					<td colspan="1">
+						<span id="pdf-check9"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>交流侧电缆</td>
+					<td>电缆是否老化、破皮</td>
+					<td colspan="1">
+						<span id="pdf-check10"></span>
+					</td>
+				</tr>
+				<!-- ===== 第三部分 ===== -->
+				<tr>
+					<th colspan="4" style="text-align:left;">第三部分：交直流配电箱检验</th>
+				</tr>
+				<tr>
+					<th>序号</th>
+					<th>巡检项目</th>
+					<th>巡检标准</th>
+					<th colspan="1">巡检记录</th>
+				</tr>
+				<tr>
+					<td>1</td>
+					<td>外观检查</td>
+					<td>外观无破损、箱体无明显变形</td>
+					<td colspan="1">
+						<span id="pdf-check11"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>箱内检查</td>
+					<td>箱内无碎屑或遗留物等</td>
+					<td colspan="1">
+						<span id="pdf-check12"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>内部元器件</td>
+					<td>元器件无松动、脱落</td>
+					<td colspan="1">
+						<span id="pdf-check13"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>开关分合闸检查</td>
+					<td>开关分合闸灵活可靠</td>
+					<td colspan="1">
+						<span id="pdf-check14"></span>
+					</td>
+				</tr>
+				<!-- ===== 第四部分 ===== -->
+				<tr class="page-break">
+					<th colspan="4" style="text-align:left;">第四部分：逆变器检验</th>
+				</tr>
+				<tr>
+					<th>序号</th>
+					<th>巡检项目</th>
+					<th>巡检标准</th>
+					<th colspan="1">巡检记录</th>
+				</tr>
+				<tr>
+					<td>1</td>
+					<td>外观检查</td>
+					<td>外观无划痕,柜体无明显变形</td>
+					<td colspan="1">
+						<span id="pdf-check15"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>安装检查</td>
+					<td>安装牢固、可靠</td>
+					<td colspan="1">
+						<span id="pdf-check16"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>电气连接检查</td>
+					<td>连接牢固,无松动</td>
+					<td colspan="1">
+						<span id="pdf-check17"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>开关分合闸检查</td>
+					<td>开关分合闸灵活可靠</td>
+					<td colspan="1">
+						<span id="pdf-check18"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>5</td>
+					<td>接地检查</td>
+					<td>需有可靠接地</td>
+					<td colspan="1">
+						<span id="pdf-check19"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>6</td>
+					<td>人机界面检查</td>
+					<td>主要参数显示清晰明确</td>
+					<td colspan="1">
+						<span id="pdf-check20"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>7</td>
+					<td>人机界面检查</td>
+					<td>按键操作正常</td>
+					<td colspan="1">
+						<span id="pdf-check21"></span>
+					</td>
+				</tr>
+				<!-- ===== 第五部分 ===== -->
+				<tr>
+					<th colspan="4" style="text-align:left;">第五部分：并网检查</th>
+				</tr>
+				<tr>
+					<th>序号</th>
+					<th>巡检项目</th>
+					<th>巡检标准</th>
+					<th colspan="1">巡检记录</th>
+				</tr>
+				<tr>
+					<td>1</td>
+					<td>逆变器并网检查</td>
+					<td>直流输入路数</td>
+					<td colspan="1">
+						<span id="pdf-check22"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>逆变器并网检查</td>
+					<td>直流电压（V)</td>
+					<td colspan="1">
+						<span id="pdf-check23"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>逆变器并网检查</td>
+					<td>交流电压（V）</td>
+					<td colspan="1">
+						<span id="pdf-check24"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>逆变器并网检查</td>
+					<td>瞬时功率（W）</td>
+					<td colspan="1">
+						<span id="pdf-check25"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>5</td>
+					<td>逆变器并网检查</td>
+					<td>交流频率（Hz）</td>
+					<td colspan="1">
+						<span id="pdf-check26"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>6</td>
+					<td>逆变器并网检查</td>
+					<td>逆变器自动保护动作</td>
+					<td colspan="1">
+						<span id="pdf-check27"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>7</td>
+					<td>汇流箱检查</td>
+					<td>防雷器</td>
+					<td colspan="1">
+						<span id="pdf-check28"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>8</td>
+					<td>汇流箱检查</td>
+					<td>熔断器</td>
+					<td colspan="1">
+						<span id="pdf-check29"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>9</td>
+					<td>孤岛保护检查</td>
+					<td>电网侧电源失电后能够快速可靠断开</td>
+					<td colspan="1">
+						<span id="pdf-check30"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>10</td>
+					<td>调度通信检查</td>
+					<td>数据传输是否正常，PC与逆变器是否连接</td>
+					<td colspan="1">
+						<span id="pdf-check31"></span>
+					</td>
+				</tr>
+				<tr>
+					<td>11</td>
+					<td>总发电量</td>
+					<td>记录并网至巡检日总发电量</td>
+					<td colspan="1">
+						<span id="pdf-check32"></span>
+					</td>
+				</tr>
+				<!-- 总结、签名 -->
+				<tr>
+					<td colspan="4" class="left" style="height:50px;">巡检结论：<span id="pdf-conclusion"></span></td>
+				</tr>
+				<tr>
+					<td colspan="2" class="left">负责人：<span id="pdf-leader"></span></td>
+					<td colspan="2" class="left">日期：<span id="pdf-date"></span></td>
+				</tr>
+			</table>
+		</div>
+
+		<script>
+			function generatePDF() {
+				document.body.scrollTop = document.documentElement.scrollTop = 0;
+				// 表头+基本信息
+				document.getElementById('pdf-projectName').textContent = document.getElementById('c-station_id_text').value;
+				document.getElementById('pdf-leader').textContent = document.getElementById('leader').value;
+				document.getElementById('pdf-date').textContent = document.getElementById('logDate').value;
+
+				// 巡检结论
+				document.getElementById('pdf-conclusion').textContent = document.getElementById('conclusion').value;
+
+				// 检查项（输入建议用实际字段名命名，有更多可追加）
+				document.getElementById('pdf-check1').textContent = document.getElementById('check1').value;
+				document.getElementById('pdf-check2').textContent = document.getElementById('check2').value;
+				document.getElementById('pdf-check3').textContent = document.getElementById('check3').value;
+				document.getElementById('pdf-check4').textContent = document.getElementById('check4').value;
+				document.getElementById('pdf-check5').textContent = document.getElementById('check5').value;
+				document.getElementById('pdf-check6').textContent = document.getElementById('check6').value;
+				document.getElementById('pdf-check7').textContent = document.getElementById('check7').value;
+				document.getElementById('pdf-check8').textContent = document.getElementById('check8').value;
+				document.getElementById('pdf-check9').textContent = document.getElementById('check9').value;
+				document.getElementById('pdf-check10').textContent = document.getElementById('check10').value;
+				document.getElementById('pdf-check11').textContent = document.getElementById('check11').value;
+				document.getElementById('pdf-check12').textContent = document.getElementById('check12').value;
+				document.getElementById('pdf-check13').textContent = document.getElementById('check13').value;
+				document.getElementById('pdf-check14').textContent = document.getElementById('check14').value;
+				document.getElementById('pdf-check15').textContent = document.getElementById('check15').value;
+				document.getElementById('pdf-check16').textContent = document.getElementById('check16').value;
+				document.getElementById('pdf-check17').textContent = document.getElementById('check17').value;
+				document.getElementById('pdf-check18').textContent = document.getElementById('check18').value;
+				document.getElementById('pdf-check19').textContent = document.getElementById('check19').value;
+				document.getElementById('pdf-check20').textContent = document.getElementById('check20').value;
+				document.getElementById('pdf-check21').textContent = document.getElementById('check21').value;
+				document.getElementById('pdf-check22').textContent = document.getElementById('check22').value;
+				document.getElementById('pdf-check23').textContent = document.getElementById('check23').value;
+				document.getElementById('pdf-check24').textContent = document.getElementById('check24').value;
+				document.getElementById('pdf-check25').textContent = document.getElementById('check25').value;
+				document.getElementById('pdf-check26').textContent = document.getElementById('check26').value;
+				document.getElementById('pdf-check27').textContent = document.getElementById('check27').value;
+				document.getElementById('pdf-check28').textContent = document.getElementById('check28').value;
+				document.getElementById('pdf-check29').textContent = document.getElementById('check29').value;
+				document.getElementById('pdf-check30').textContent = document.getElementById('check30').value;
+				document.getElementById('pdf-check31').textContent = document.getElementById('check31').value;
+				document.getElementById('pdf-check32').textContent = document.getElementById('check32').value;
+				var station = document.getElementById('c-station_id_text').value;
+				var date = document.getElementById('logDate').value;
+
+				
+
+		// 获取要导出的HTML内容
+		var contentHtml = '<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;}th,td{border:1px solid #222;padding:8px;}</style></head><body>' 
+			+ document.getElementById('pdfContent').innerHTML 
+			+ '</body></html>';
+
+		// 用 html-docx-js 生成Docx Blob
+		var docxBlob = window.htmlDocx.asBlob(contentHtml);
+		  // 克隆并清理固定宽度（mm）避免缩放
+		  const src   = document.getElementById('pdfContent');
+		  const clone = src.cloneNode(true);
+
+		  // 去除或覆盖所有可能的宽度/最小最大宽度，防止被当成窄块
+		  clone.removeAttribute('style');
+		  clone.querySelectorAll('[style]').forEach(el => {
+			el.style.width = '';
+			el.style.minWidth = '';
+			el.style.maxWidth = '';
+		  });
+
+		  // 统一用 CSS 控制宽度为 100%，A4 页边距
+		  const css = `
+			@page { size: A4; margin: 20mm; }
+			body { font-family: "Microsoft YaHei", Arial, sans-serif; font-size: 12pt; }
+			table { width: 100% !important; border-collapse: collapse; table-layout: fixed; }
+			th, td { border: 1px solid #222; padding: 6pt; box-sizing: border-box; }
+			th { background: #f2f2f2; font-weight: 600; text-align: center; }
+		  `;
+
+		  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+clone.innerHTML+'</body></html>';
+
+		  // 生成并下载 docx
+		  const blob = window.htmlDocx.asBlob(html, {
+			orientation: 'portrait',
+			margins: { top: 720, right: 720, bottom: 720, left: 720 }
+		  });
+
+		  const filename = station + '-光伏电站巡检记录表-' + date + '.docx';
+		  const a = document.createElement('a');
+		  a.href = URL.createObjectURL(blob);
+		  a.download = filename;
+		  document.body.appendChild(a);
+		  a.click();
+		  document.body.removeChild(a);
+				
+			}
+		</script>
+	</body>
+
+</html>

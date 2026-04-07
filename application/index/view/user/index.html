@@ -1,0 +1,133 @@
+<style>
+.stat-card {
+    position: relative;
+    margin-bottom: 15px;
+}
+.stat-card .panel-heading .panel-title {
+    font-size: 17px;
+    font-weight: 600;
+}
+.stat-card .panel-heading .panel-options {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+}
+.stat-card .stat-row .col-xs-4 {
+    padding: 10px 2px 5px 2px;
+}
+.stat-card .stat-label {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 2px;
+}
+.stat-card .stat-value {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+.stat-blue { color: #4586ff; }
+.stat-orange { color: #ff9922; }
+.stat-red { color: #ff3d57; }
+.button-shortcut {
+    margin: 22px 0 10px 0;
+}
+.button-shortcut .btn {
+    width: 90%;
+    min-width: 84px;
+    max-width: 140px;
+    padding: 14px 0 10px 0;
+    border-radius: 13px;
+    font-size: 17px;
+    box-shadow: 0 2px 16px rgba(60,140,255,.07);
+}
+@media (max-width: 480px) {
+    .stat-card .panel-body, .button-shortcut .btn { font-size: 15px; }
+    .button-shortcut .btn { min-width: 0; width:95%; }
+}
+@media (max-width: 767px) {
+    main.content {
+        position: inherit;
+        padding: 15px;
+    }
+}
+</style>
+
+
+<!-- 告警统计卡片 -->
+<div class="panel panel-default stat-card">
+    <div class="panel-heading clearfix">
+        <span class="panel-title"><i class="fa fa-bell"></i> 告警统计</span>
+        <a href="{:url('user/alarm')}" class="btn btn-xs btn-default pull-right">全部告警</a>
+    </div>
+    <div class="panel-body">
+        <div class="row stat-row text-center">
+            <div class="col-xs-4">
+                <a href="{:url('user/alarm')}?level=1&state=未处理" style="text-decoration:none">
+                    <div class="stat-label">一般告警</div>
+                    <div class="stat-value stat-blue">{$alarmData[1]}</div>
+                </a>
+            </div>
+            <div class="col-xs-4">
+                <a href="{:url('user/alarm')}?level=2&state=未处理" style="text-decoration:none">
+                    <div class="stat-label">紧急告警</div>
+                    <div class="stat-value stat-orange">{$alarmData[2]}</div>
+                </a>
+            </div>
+            <div class="col-xs-4">
+                <a href="{:url('user/alarm')}?level=3&state=未处理" style="text-decoration:none">
+                    <div class="stat-label">严重告警</div>
+                    <div class="stat-value stat-red">{$alarmData[3]}</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 故障统计卡片 -->
+<div class="panel panel-default stat-card">
+    <div class="panel-heading clearfix">
+        <span class="panel-title"><i class="fa fa-warning"></i> 故障统计</span>
+        <a href="{:url('user/fault')}" class="btn btn-xs btn-default pull-right"><i class="fa fa-list"></i> 全部故障</a>
+    </div>
+    <div class="panel-body">
+        <div class="row stat-row text-center">
+            <div class="col-xs-4">
+                <a href="{:url('user/fault')}?level=3&state=未处理" style="text-decoration:none">
+                    <div class="stat-label">轻微故障</div>
+                    <div class="stat-value stat-blue">{$faultData[3]}</div>
+                </a>
+            </div>
+            <div class="col-xs-4">
+                <a href="{:url('user/fault')}?level=4&state=未处理" style="text-decoration:none">
+                    <div class="stat-label">普通故障</div>
+                    <div class="stat-value stat-orange">{$faultData[4]}</div>
+                </a>
+            </div>
+            <div class="col-xs-4">
+                <a href="{:url('user/fault')}?level=5&state=未处理" style="text-decoration:none">
+                    <div class="stat-label">严重故障</div>
+                    <div class="stat-value stat-red">{$faultData[5]}</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 主功能区3大按钮 -->
+<div class="row text-center button-shortcut">
+    <div class="col-xs-6">
+        <a href="{:url('user/power')}" class="btn btn-primary">
+            <span>当日：{$dangri}</span><br>发电量
+        </a>
+    </div>
+    <div class="col-xs-6">
+        <a href="{:url('user/video')}" class="btn btn-success">
+            <i class="fa fa-video-camera fa-lg"></i><br>视频监控
+        </a>
+    </div>
+    <div class="col-xs-6 button-shortcut">
+        <a href="{:url('user/workorder')}" class="btn btn-warning">
+            <i class="fa fa-tasks fa-lg"></i><br>运维工单
+        </a>
+    </div>
+</div>
